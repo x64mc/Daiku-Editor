@@ -1,0 +1,86 @@
+name: 不具合の報告 / Bug report
+description: エラーで止まった・突然落ちた・表示がおかしい・ワールドが壊れた など / An error, a crash, something displayed wrongly, a damaged world
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        報告ありがとうございます。日本語でも英語でもかまいません。
+        添付するファイルは、同梱の「不具合の報告方法.txt」にまとめてあります。
+
+        Thank you for the report. Japanese or English is fine.
+        The bundled "How to Report Bugs.txt" lists the files to attach.
+
+        ログにはファイルの場所として Windows のユーザー名が入ることがあります。気になる場合は「***」などに書き換えてください。
+        Log files may contain your Windows user name as part of a path. Replace it with "***" if you prefer.
+  - type: input
+    id: daiku_version
+    attributes:
+      label: Daiku Editor のバージョン / Daiku Editor version
+      description: zip の名前（例：DaikuEditor-0.1.0-alpha-win64.zip） / The name of the zip
+      placeholder: DaikuEditor-0.1.0-alpha-win64.zip
+    validations:
+      required: true
+  - type: input
+    id: minecraft_version
+    attributes:
+      label: ワールドの Minecraft のバージョン / Minecraft version of the world
+      placeholder: "1.21.11"
+    validations:
+      required: true
+  - type: input
+    id: mods
+    attributes:
+      label: MOD / Mods
+      description: ワールドで使っている MOD ローダーと主な MOD（なければ「なし」） / The mod loader and main mods of the world ("none" if there are none)
+      placeholder: "なし / none"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows とグラフィックボード / Windows and graphics card
+      placeholder: Windows 11, GeForce RTX 3060
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 何をしたら起きたか / Steps to reproduce
+      description: 手順を順番に書いてください / The steps, in order
+      placeholder: |
+        1. 選択で範囲を選ぶ / Select a box
+        2. Ctrl+C, Ctrl+V
+        3. Enter を押すと落ちた / It closed when I pressed Enter
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 起きたこと・本来こうなるはずのこと / What happened, and what you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: 毎回起きますか / How often does it happen?
+      options:
+        - 毎回 / Every time
+        - ときどき / Sometimes
+        - 一度だけ / Once
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: ログとスクリーンショット / Logs and screenshots
+      description: |
+        DaikuEditor フォルダの daiku-editor-error.log、daiku-editor-crash.log、daiku-editor-messages.log と、F2 で撮った画像（screenshots フォルダ）を、この欄にドラッグして添付してください。空のファイルは不要です。
+        Drag daiku-editor-error.log, daiku-editor-crash.log, daiku-editor-messages.log from the DaikuEditor folder and the pictures taken with F2 (the screenshots folder) into this box. Empty files are not needed.
+  - type: textarea
+    id: world
+    attributes:
+      label: ワールドへの影響 / Effect on the world
+      description: |
+        ワールドが壊れた場合：バックアップから戻せましたか。Minecraft で開いて異常が出た場合は、.minecraft\logs\latest.log も添付してください。ワールド全体は添付しないでください（必要なときはこちらからお願いします）。
+        If the world was damaged: could you restore it from a backup? If Minecraft shows a problem with the world, attach .minecraft\logs\latest.log too. Please do not attach the whole world (it will be asked for if needed).

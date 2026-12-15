@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: ウイルス対策ソフトや Windows の警告について / Antivirus or Windows warnings
+    url: https://github.com/x64mc/Daiku-Editor/releases/tag/v0.1.0-alpha
+    about: 署名のないプログラムのため警告が出ることがあります。リリースのページの説明と SHA-256 をご確認ください。 / The program is not code-signed, so a warning may appear. See the notes and the SHA-256 on the release page.

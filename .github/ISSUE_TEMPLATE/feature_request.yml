@@ -1,0 +1,28 @@
+name: 要望 / Feature request
+description: ほしい機能や、変えてほしい動き / A feature you would like, or behaviour you would like changed
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        日本語でも英語でもかまいません。予定している機能は ROADMAP.md にあります。
+        すべての要望に応えられるとは限りません。
+
+        Japanese or English is fine. Planned features are listed in ROADMAP.md.
+        Not every request can be taken up.
+  - type: textarea
+    id: goal
+    attributes:
+      label: したいこと / What you want to do
+      description: 機能の名前より、何をしたいかを書いてください / Describe what you want to achieve rather than naming a feature
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: 今はどうしていますか / How do you do it now?
+  - type: input
+    id: minecraft_version
+    attributes:
+      label: 主に使う Minecraft のバージョン / Minecraft version you mostly use
+      placeholder: "1.21.11"
