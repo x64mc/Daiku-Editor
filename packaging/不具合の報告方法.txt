@@ -1,0 +1,66 @@
+Daiku Editor 不具合の報告方法
+
+不具合（エラーで止まった・突然落ちた・表示がおかしい・ワールドが壊れた など）を
+見つけたときは、次のものを添えて報告してください。
+すべて DaikuEditor フォルダ（DaikuEditor.exe があるフォルダ）にまとまっています。
+（English: see "How to Report Bugs.txt".）
+
+
+■ 1. まず書いてほしいこと
+  ・何をしたら起きたか（手順。例：「Select で範囲を選ぶ → Ctrl+C → Ctrl+V → Enter で落ちた」）
+  ・毎回起きるか、たまに起きるか
+  ・Daiku Editor のバージョン（zip の名前、例：DaikuEditor-0.1.0-alpha-win64.zip）
+  ・Windows のバージョン（10 / 11）と、分かればグラフィックボード（例：GeForce RTX 3060）
+
+
+■ 2. 添付するファイル（DaikuEditor フォルダの中）
+
+  ファイル名                         いつできるか / 中身
+  ---------------------------------  ---------------------------------------------------
+  daiku-editor-error.log              エラーで止まったとき。エラーの内容（最重要）
+  daiku-editor-crash.log              突然ウィンドウが消えたとき（グラフィックドライバー内などの異常）。
+  daiku-editor-crash-日時.log         前回落ちたときの記録（次に起動したとき、この名前で残します）
+  daiku-editor-messages.log           エラーのメッセージ画面（Windows の小さなダイアログ）に
+                                     出た内容の記録
+  screenshots フォルダの画像         F2 キーで撮った画面（下の「3.」）
+
+  ※ 中身が空（0 バイト）のファイルは添付不要です。
+  ※ ない場合はそのファイルは作られていません（その種類の問題は起きていません）。
+  ※ DaikuEditor フォルダに書き込めない場所（Program Files など）に置いた場合は、
+     次の場所にできます：
+       daiku-editor-error.log / daiku-editor-crash.log … %TEMP%
+       screenshots / daiku-editor-messages.log       … %APPDATA%\DaikuEditor
+     （エクスプローラーのアドレス欄に %TEMP% や %APPDATA%\DaikuEditor と入力すると開けます）
+
+
+■ 3. 画面を撮る（スクリーンショット）
+  ・F2 キー：Daiku Editor の画面をそのまま撮影し、screenshots フォルダに
+    daiku-日付-時刻.png で保存します（保存先は Options で変更できます。メニュー画面の
+    Screenshots… ボタンでフォルダを開けます）。エラーの確認画面・ダイアログが出ている間も撮れます。
+    保存した場所は画面下の表示に出ます。
+  ・F3 キー：ボタンやパネルを隠して 3D の表示だけにします（見た目の不具合を撮るとき）。
+    もう一度 F3 か Esc で元に戻ります。
+  ・Windows の小さなエラー画面（「OK」ボタンだけの白いダイアログ）は F2 では撮れません。
+    その画面で Ctrl+C を押すと文章がコピーされるので、報告に貼り付けてください
+    （内容は daiku-editor-messages.log にも記録されます）。
+    画像で撮る場合は Windows の Win+Shift+S も使えます。
+
+
+■ 4. Minecraft で開いたときにおかしい場合
+  Daiku Editor で編集・保存したワールドを Minecraft で開いて異常が出たときは、次も添えてください。
+    %APPDATA%\.minecraft\logs\latest.log        （ゲームのログ）
+    %APPDATA%\.minecraft\crash-reports の中の新しいファイル（ゲームが落ちた場合）
+
+
+■ 5. 添付しなくてよいもの
+  ・_internal フォルダ、DaikuEditor.exe、licenses フォルダ（配布物そのものです）
+  ・ワールド全体（大きいため。必要な場合はこちらからお願いします）
+
+
+■ 6. 個人情報について
+  Daiku Editor の画面では、ユーザーフォルダ（C:\Users\<Windows のユーザー名>）を
+  %USERPROFILE% と表示するので、F2 のスクリーンショットにユーザー名は写りません。
+  ログファイル（.log）には、ファイルの場所としてユーザー名が含まれることがあります。
+  気になる場合は、ユーザー名の部分を「***」などに書き換えてから送ってください。
+  不具合の調査には影響しません。
+  ワールドを送る場合、ワールドにはプレイヤー名などが含まれます。

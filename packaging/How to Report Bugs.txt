@@ -1,0 +1,65 @@
+Daiku Editor: how to report bugs
+
+When you find a problem (it stopped with an error, closed suddenly, draws something
+wrong, damaged a world...), please report it with the following.
+Everything is in the DaikuEditor folder (the folder with DaikuEditor.exe).
+(Japanese: see "不具合の報告方法.txt".)
+
+
+== 1. Please tell us
+  - What you did (the steps, e.g. "selected an area with Select -> Ctrl+C -> Ctrl+V -> Enter, and it closed")
+  - Whether it happens every time or only sometimes
+  - The Daiku Editor version (the zip's name, e.g. DaikuEditor-0.1.0-alpha-win64.zip)
+  - Your Windows version (10 / 11) and, if you know it, your graphics card (e.g. GeForce RTX 3060)
+
+
+== 2. Files to attach (in the DaikuEditor folder)
+
+  File                                When it is made / what is in it
+  ----------------------------------  ---------------------------------------------------
+  daiku-editor-error.log              When the editor stopped with an error: the error (most important)
+  daiku-editor-crash.log              When the window suddenly disappeared (a crash in the graphics driver, say)
+  daiku-editor-crash-<date>.log       The record of the last crash (kept under this name at the next start)
+  daiku-editor-messages.log           What the error message boxes (small Windows dialogs) said
+  images in the screenshots folder    Screenshots taken with F2 (see 3.)
+
+  * Empty (0-byte) files need not be attached.
+  * A file that is missing was never made (that kind of problem did not happen).
+  * If the DaikuEditor folder is in a read-only place (such as Program Files),
+    the files are made here instead:
+      daiku-editor-error.log / daiku-editor-crash.log ... %TEMP%
+      screenshots / daiku-editor-messages.log         ... %APPDATA%\DaikuEditor
+    (Type %TEMP% or %APPDATA%\DaikuEditor into Explorer's address bar to open them.)
+
+
+== 3. Taking screenshots
+  - F2: saves the Daiku Editor window as daiku-<date>-<time>.png in the screenshots
+    folder (the folder can be changed in Options; the Screenshots... button on the
+    main menu opens it). Works while a confirmation or dialog is open in the editor.
+    Where it was saved is shown at the bottom of the screen.
+  - F3: hides the buttons and panels to show only the 3D view (for drawing problems).
+    F3 or Esc brings them back.
+  - F2 cannot capture the small Windows error boxes (white dialogs with only an "OK" button).
+    Press Ctrl+C in the box to copy its text and paste it into your report
+    (it is also recorded in daiku-editor-messages.log).
+    For an image, Windows' Win+Shift+S works too.
+
+
+== 4. If the world looks wrong in Minecraft
+  If a world edited and saved in Daiku Editor has problems in Minecraft, please also attach:
+    %APPDATA%\.minecraft\logs\latest.log                    (the game's log)
+    the newest file in %APPDATA%\.minecraft\crash-reports    (if the game crashed)
+
+
+== 5. No need to attach
+  - The _internal folder, DaikuEditor.exe, the licenses folder (they are the package itself)
+  - The whole world (it is large; we will ask if we need it)
+
+
+== 6. About personal information
+  Daiku Editor shows your user folder (C:\Users\<your Windows user name>) as
+  %USERPROFILE%, so your user name does not appear in F2 screenshots.
+  Log files (.log) may contain your user name as part of file locations.
+  If you prefer, replace it with "***" or similar before sending;
+  it does not affect the investigation.
+  If you send a world, note that worlds contain player names and similar data.

@@ -1,0 +1,114 @@
+Daiku Editor 0.1.0 (alpha, for testing)
+A world editor for Minecraft Java Edition 1.6 - 1.21.11 (Windows 64-bit)
+
+How to use it, what it does and what to test are in "Guide.html".
+Double-click it to open it in your browser.
+(Japanese: see "はじめにお読みください.txt" and "操作ガイド.html".)
+
+== Getting started
+  1. Right-click the zip and choose "Extract All..." to extract it anywhere you like.
+     (The exe does not run from inside the zip.)
+  2. Open the extracted DaikuEditor folder and double-click DaikuEditor.exe.
+     There is no installer. Keep the other files (the _internal folder and so on)
+     next to the exe.
+  3. If Windows says "Windows protected your PC", click "More info" -> "Run anyway"
+     (the app is new and not signed yet).
+  4. The first time, a notice "Before you start" is shown (alpha version, no
+     warranty, back up first). Choose "Agree and start" to go on.
+  5. Click "Open World..." (Ctrl+O) and choose a world folder
+     (the folder with level.dat in it, usually inside %APPDATA%\.minecraft\saves).
+
+== Requirements
+  - Windows 10 / 11 (64-bit) with a graphics driver that supports OpenGL
+  - Minecraft Java Edition 1.21.11 installed
+    (having started 1.21.11 once in the launcher is enough).
+    Block textures, item names and the like are read from the installed game
+    (%APPDATA%\.minecraft\versions\1.21.11\1.21.11.jar).
+    Without 1.21.11, the newest installed version from 1.18 on is used.
+    Note: Minecraft 1.18 or newer is required. With only 1.17 or older
+    installed, block types cannot be read and everything shows grey, so
+    the editor cannot be used properly. To edit a 1.17 or older world,
+    also start 1.18 or newer (1.21.11 if you can) once in the launcher.
+    This package contains no Minecraft assets.
+    If your JAR is somewhere else, set the environment variable
+    DAIKU_MINECRAFT_JAR to its path before starting.
+
+== Supported versions
+  - Worlds from 1.6 to 1.21.11 can be edited. The version of the open world
+    (DataVersion in level.dat) is shown in the title bar.
+  - The block list is made from the JAR of the world's own version.
+    Without that JAR the 1.21.11 list is used, and the bottom of the screen asks you
+    to start that version once in the launcher.
+    (Blocks newer than the world's version disappear when the game loads it.)
+  - Worlds from 1.17 and earlier are read and written in their own format
+    (not converted; blocks you do not edit stay as they are).
+    - Height is 0 - 255.
+    - For 1.12 and earlier (numeric IDs) the block list holds only the blocks
+      of that version. They are drawn with the 1.21.11 JAR (which is needed).
+    - Blocks from mods such as Forge are shown by name and kept as they are.
+    - Up to 1.13 light is stored in the world, so it is recomputed on save.
+    - Worlds from 1.7 and earlier do not record their version: choose 1.7 or 1.6
+      when you open one (Forge worlds are detected automatically).
+    - Pasting blocks from a newer version: blocks the world's version does not have
+      become air on save (the bottom of the screen says so).
+  - 1.1 and older (.mcr) worlds cannot be opened.
+  - Worlds from 26.1 and newer cannot be opened yet
+    (26.1 changed how worlds are saved).
+
+== Language
+  - Switch between English and Japanese under Options -> Language.
+    "Auto" follows the Windows display language.
+  - Block, mob and biome names come from the game's own language files.
+  - Put a <language code>.json file in %APPDATA%\DaikuEditor\lang to fix
+    translations or add a language (same format as ja.json in the _internal folder).
+
+== Please read before you start
+  - This is an alpha. Never open an important world directly: copy the world
+    folder and try the copy.
+  - A world open in Minecraft cannot be edited (close the game first).
+    After editing, close the world in Daiku Editor before opening it in Minecraft.
+  - Nothing is written to the files until you save with Ctrl+S.
+    On save, every rewritten file keeps up to three backups named _old1 - _old3.
+
+== Main controls (more in Guide.html)
+  W/A/S/D, Space, Shift: move / hold the right mouse button: look around / Tab: map view
+  Ctrl+O open / Ctrl+S save / Ctrl+W close / Ctrl+Z, Ctrl+Y undo, redo
+  Ctrl+C / Ctrl+V copy, paste / Ctrl+I import / Ctrl+E export
+  E: edit the chest or sign under the cursor / Alt+click: pick block
+  1-9: tools (the toolbar at the bottom; hover for a description) / Ctrl+D: Clone
+  Delete: delete the selection / F1: help (all keys)
+  F2: screenshot / F3: hide the UI (F3 or Esc brings it back)
+
+== If it does not start, or to report a problem
+  "How to Report Bugs.txt" lists the files to attach and how to take screenshots.
+  If the editor stops with an error, daiku-editor-error.log is written in the
+  exe's folder (or %TEMP% if that folder is read-only); if it closes suddenly,
+  daiku-editor-crash.log. F2 screenshots go to the screenshots folder there.
+
+== Support
+  Daiku Editor is free, and every feature will stay free.
+  If you find it useful and would like to support its development:
+    Ko-fi: https://ko-fi.com/x64mc
+  Donations are entirely optional. They are not a payment for the software and
+  promise no support or features. Bug reports and feedback help just as much.
+
+== No warranty
+  Always back up your worlds before editing.
+  This software is provided free of charge and as is, with no warranty of any
+  kind, including that it works or fits a particular purpose. The author is not
+  liable for any damage from using it or from being unable to use it (including
+  broken or lost worlds and data), except in case of intent or gross negligence.
+  The full terms are in LICENSE (MIT License).
+
+== License
+  Daiku Editor is released under the MIT License (LICENSE).
+  For the licenses of the bundled libraries (pygame/SDL, PyOpenGL, nbtlib, NumPy,
+  Python) see THIRD_PARTY_NOTICES.md and the licenses folder.
+  pygame and SDL are bundled as replaceable DLLs (LGPL).
+
+  NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+  Minecraft is a trademark of Mojang Synergies AB.
+  Daiku Editor is a new program modelled on MCEdit / MCEdit-Unified. The
+  behaviour, look and source code of MCEdit-Unified 1.5.6.0 served as a
+  reference. It is not a fork of MCEdit and is not affiliated with its
+  developers. Thanks to the MCEdit developers.

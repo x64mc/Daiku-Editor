@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daiku Editor Guide (test version 0.1.0 alpha)</title>
+<style>
+  :root { --ink:#1d1f21; --muted:#5d6268; --line:#d9dcdf; --accent:#8a6d00; --bg:#fbfbf9; --code:#f1f2ef; --warn:#fff4e0; --warnline:#e0a43c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI",system-ui,sans-serif; font-size:15px; line-height:1.7; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  h2 { font-size: 21px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  p, li { max-width: 75ch; }
+  ul, ol { padding-left: 1.4em; }
+  li { margin: 3px 0; }
+  kbd { display:inline-block; padding:0 6px; border:1px solid #b9bcbf; border-bottom-width:2px; border-radius:4px; background:#fff; font-family:Consolas,monospace; font-size:13px; line-height:1.6; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eff0ec; font-weight: 600; white-space: nowrap; }
+  td:first-child { white-space: nowrap; }
+  .note { background: var(--warn); border-left: 4px solid var(--warnline); padding: 12px 16px; margin: 16px 0; }
+  .note strong { display:block; margin-bottom: 4px; }
+  nav { background:#fff; border:1px solid var(--line); padding: 12px 18px; margin: 8px 0 8px; }
+  nav ol { margin: 0; columns: 2; column-gap: 32px; }
+  .muted { color: var(--muted); }
+  @media print { body { background:#fff; } nav { display:none; } h2 { break-after: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Daiku Editor Guide</h1>
+<p class="sub">Test version 0.1.0 alpha · a world editor for Minecraft Java Edition 1.21.11 (Windows 64-bit) · <a href="操作ガイド.html">日本語</a></p>
+
+<div class="note">
+  <strong>Please read before testing</strong>
+  This is an alpha (an early version). <b>Never open an important world directly: make a copy and try the copy.</b>
+  A world that is open in Minecraft cannot be opened in this app.
+</div>
+
+<nav>
+<ol>
+  <li><a href="#env">Requirements</a></li>
+  <li><a href="#start">Extracting and starting</a></li>
+  <li><a href="#copy">Preparing a test world</a></li>
+  <li><a href="#screen">The screen</a></li>
+  <li><a href="#basic">Basics (moving, selecting, saving)</a></li>
+  <li><a href="#tools">The tools</a></li>
+  <li><a href="#other">Other features</a></li>
+  <li><a href="#keys">Keys</a></li>
+  <li><a href="#formats">File formats</a></li>
+  <li><a href="#limits">Not yet done / limitations</a></li>
+  <li><a href="#test">What to test and how to report</a></li>
+  <li><a href="#trouble">Troubleshooting</a></li>
+</ol>
+</nav>
+
+<h2 id="env">1. Requirements</h2>
+<ul>
+  <li>Windows 10 / 11 (64-bit) with a graphics driver that supports OpenGL</li>
+  <li><b>Minecraft Java Edition 1.21.11 installed</b> (having started 1.21.11 once in the official launcher is enough)
+    <ul>
+      <li>Block looks, item names and icons are read from the game on your PC. This app contains no Minecraft assets</li>
+      <li>Read from: <code>%APPDATA%\.minecraft\versions\1.21.11\1.21.11.jar</code> (without it, the newest installed version from 1.18 on). Worlds from 1.17 and earlier are drawn with this JAR too</li>
+      <li><b>Minecraft 1.18 or newer is required.</b> With only 1.17 or older installed, block types cannot be read and everything shows grey, so the editor cannot be used properly. To edit a 1.17 or older world, also start 1.18 or newer (1.21.11 if you can) once in the launcher</li>
+    </ul>
+  </li>
+  <li><b>Worlds: 1.6 to 1.21.11</b>
+    <ul>
+      <li>The open world's version is shown in the title bar</li>
+      <li>The block list is made from the JAR of the world's own version. Without that JAR, the bottom of the screen asks you to start that version once in the launcher (until then the 1.21.11 list is used)</li>
+      <li>Worlds from 1.17 and earlier are read and written in their own format (not converted; blocks you do not edit stay as they are). Height is 0–255. For 1.12 and earlier only that version's blocks are listed. Blocks from mods such as Forge are shown by name and kept</li>
+      <li>For 1.13 and earlier, light is recomputed on save. Worlds from 1.7 and earlier do not record their version, so you choose 1.7 or 1.6 when opening (Forge worlds: automatic)</li>
+      <li>Blocks pasted from a newer version that the world's version lacks become air on save. 1.1 and older (.mcr) cannot be opened. Worlds from 26.1 and newer cannot be opened yet (26.1 changed how worlds are saved)</li>
+    </ul>
+  </li>
+  <li><b>Language:</b> switch between English and 日本語 under Options → Language (Auto follows the Windows display language). Block, mob and biome names come from the game's language data</li>
+  <li>No Python or anything else needs to be installed</li>
+</ul>
+
+<h2 id="start">2. Extracting and starting</h2>
+<ol>
+  <li>Right-click <code>DaikuEditor-0.1.0-alpha-win64.zip</code>, choose "Extract All…" and extract it anywhere (the desktop, say).
+    <br><span class="muted">The exe does not run from inside the zip: always extract it.</span></li>
+  <li>Open the new <code>DaikuEditor</code> folder and double-click <b><code>DaikuEditor.exe</code></b>.</li>
+  <li>If Windows says "Windows protected your PC", click "More info" → "Run anyway" (shown because the app is new and not signed).</li>
+  <li>On the main menu, click "Open World…" (or <kbd>Ctrl</kbd>+<kbd>O</kbd>) and choose a world folder (the one with <code>level.dat</code>).
+    <br><span class="muted">Next time, click a world under RECENT WORLDS, or Quick Load to open the last one at once. RECENT WORLDS has fixed slots 1–5 that do not reorder when you open a world (a new world takes a free slot, or the one unopened for longest). The last opened world is marked "last opened".</span></li>
+</ol>
+<p>Keep the files in the <code>DaikuEditor</code> folder (the <code>_internal</code> folder and so on) next to the exe; the exe alone does not start. There is no installer: to remove the app, delete the folder.</p>
+<p class="muted">Settings, recent worlds, thumbnails and crash-recovery copies are kept in <code>%APPDATA%\DaikuEditor</code>.</p>
+
+<h2 id="copy">3. Preparing a test world</h2>
+<ol>
+  <li>Quit Minecraft (a world open in the game cannot be edited).</li>
+  <li>Type <code>%APPDATA%\.minecraft\saves</code> into Explorer's address bar.</li>
+  <li>Copy the world folder you want to try and paste it in the same place (you get "World name - Copy").</li>
+  <li>Open <b>the copy</b> in Daiku Editor.</li>
+  <li>Edit, save with <kbd>Ctrl</kbd>+<kbd>S</kbd>, close the world in Daiku Editor, then open it in Minecraft to see the result.</li>
+</ol>
+
+<h2 id="screen">4. The screen</h2>
+<table>
+  <tr><th>Where</th><th>What</th></tr>
+  <tr><td>Top bar</td><td>Left: Menu (back to the menu), dimension (Overworld / Nether / End), View (view distance), Show ▾ (entities, entity outlines, chunk borders, block info, Hide Back Faces, Frame Rate), Map View, Undo / Redo, Air (air aim), Sym (symmetry). Right: save state (Unsaved changes / All saved), Save, World Info…, Waypoints…, Help (<kbd>F1</kbd>)</td></tr>
+  <tr><td>Top left</td><td>The world name and the block under the cursor (<code>XYZ</code> coordinates, name, state, biome). The coordinates are world coordinates, as Targeted Block on the F3 screen</td></tr>
+  <tr><td>Left panel</td><td>The current tool's settings and buttons</td></tr>
+  <tr><td>Toolbar at the bottom</td><td>Eight tools: Select / Brush / Fill / Line / Paste / Filter / Player / Chunk (<kbd>1</kbd>–<kbd>8</kbd> from the left). Hover for a description. Copy, Clone and Import are in the Select and Paste panels; Biome is a tab of Filter, Spawn a tab of Player</td></tr>
+  <tr><td>Right side</td><td>The list of copies (with thumbnails, up to 32)</td></tr>
+  <tr><td>Bottom line</td><td>Hints and messages (status) and the size of the selection</td></tr>
+  <tr><td>Drawing <span class="tag new">New</span></td><td>As in MCEdit, the back of a block face is not drawn: put the camera inside the ground or a wall and caves, rooms and other hollows show through (Show ▾ &gt; Hide Back Faces turns it off). Glass, stained glass and ice show the blocks behind them. The View panel's detail distance goes up to 48 chunks (past 24 it shows the memory it will take). How strongly the selection box is shaded is set by Box shading at the bottom of the Select / Chunk panels</td></tr>
+  <tr><td>Entities</td><td>Pigs, cows, sheep (wool colour, sheared), chickens, wolves, zombies, skeletons, creepers, spiders, endermen, villagers, iron golems, armor stands and more are drawn as models with the game's textures, facing and head angle. Others are drawn as a translucent box of their size with their name and spawn egg icon. Show ▾ → <b>Entity Outlines</b> adds faint outlines of every entity's hitbox (faintly visible through walls) and the names of nearby ones.<br>Combinations: <b>Entities</b> on = models (with outlines if Entity Outlines is on) / <b>Entities</b> off, Entity Outlines on = every entity as a box and outline without models (lighter) / both off = entities hidden</td></tr>
+</table>
+
+<h2 id="basic">5. Basics</h2>
+
+<h3>Moving the camera</h3>
+<ul>
+  <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>: move where you look. <kbd>Space</kbd> rises, <kbd>Shift</kbd> sinks. Hold <kbd>C</kbd> to move slowly</li>
+  <li>The mouse turns the view <b>only while the right button is held</b> (the cursor comes back when you let go)</li>
+  <li><kbd>Tab</kbd>: switch between the view from above (Map View) and the normal view. In the map, right-drag to move and use the wheel to zoom</li>
+  <li><kbd>Ctrl</kbd>+<kbd>F</kbd>: change the view distance</li>
+</ul>
+
+<h3>Selecting (Select tool)</h3>
+<ul>
+  <li>Left-click a block → move the mouse and the box grows → left-click again to finish</li>
+  <li>To start in the air: hold the right button and left-click (the crosshair spot becomes the blue start). Keep the right button held and move: the yellow end follows; left-click to finish</li>
+  <li>Afterwards, point at a face of the box (it glows orange) and drag to resize. The wheel picks between overlapping faces</li>
+  <li>The ±X / ±Y / ±Z buttons at the bottom centre move the selection one block</li>
+  <li>Selection changes can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd> too</li>
+  <li>The Select panel also has selection shapes: Box, Ellipsoid, Cylinder and Polygon (click the corners in order)</li>
+</ul>
+
+<h3>Saving and undoing</h3>
+<ul>
+  <li>Nothing is written to the files until you press <kbd>Ctrl</kbd>+<kbd>S</kbd>. While "Unsaved changes" shows at the top, there are unsaved edits</li>
+  <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes, <kbd>Ctrl</kbd>+<kbd>Y</kbd> (or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>) redoes. The <b>Undo</b> / <b>Redo</b> buttons at the top do the same (grey when there is nothing to undo)</li>
+  <li>Every save keeps up to three earlier versions of each rewritten file in the world, named <code>_old1</code>–<code>_old3</code></li>
+  <li>Closing with unsaved changes asks "Save your changes before closing?" (Save / Don't Save / Cancel)</li>
+</ul>
+
+<h2 id="tools">6. The tools</h2>
+
+<h3>Select</h3>
+<p>Select an area and use the buttons in the left panel. The everyday ones are shown; <b>More ▾</b> opens Hollow, Delete Entities, Analyze, Edit NBT… and Edit Block… below it (<b>Less ▴</b> closes them).</p>
+<ul>
+  <li><b>Deselect</b>. To grow the selection to chunk borders and the full height, use <b>Select Chunks</b> in the Chunk tool</li>
+  <li><b>Delete Blocks</b> (<kbd>Delete</kbd>): turn the area into air / <b>Delete Entities</b> (More): remove the mobs, armor stands and so on in the area</li>
+  <li><b>Hollow</b> (More): leave a shell one block thick</li>
+  <li><b>Copy</b> (<kbd>Ctrl</kbd>+<kbd>C</kbd>) / <b>Cut</b> (<kbd>Ctrl</kbd>+<kbd>X</kbd>: copy, then turn the area into air) / <b>Paste</b> (<kbd>Ctrl</kbd>+<kbd>V</kbd>)</li>
+  <li><b>Clone</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>): lift the selection where it is to duplicate it (see "Clone" below)</li>
+  <li>Buttons are grey while nothing is selected. Shortcut keys are shown beside them</li>
+  <li><b>Export</b> (<kbd>Ctrl</kbd>+<kbd>E</kbd>): write the area to a file</li>
+  <li><b>Analyze</b>: the types, counts and shares of the blocks in the area. Save CSV… writes a file that opens in Excel. Double-click a block to make it the Fill block</li>
+  <li><b>Edit NBT…</b>: pick a chest, sign, mob or the like in the area and edit it (see <a href="#edit">"Editing chests and signs"</a>)</li>
+  <li><b>Edit Block…</b>: press it, then click a chest, sign, barrel or the like to edit it on the spot (same as <kbd>E</kbd>). Works without a selection</li>
+</ul>
+
+<h3>Fill (fill and replace)</h3>
+<ul>
+  <li>Select an area, then choose Fill: the block picker opens (type to search). <b>Fill</b> (<kbd>Enter</kbd>) fills the area with that block</li>
+  <li><b>Area</b>: All, Walls (the sides only), Faces (every outer face) or Edges (the frame)</li>
+  <li><b>Fill ⇄ Replace</b> <span class="tag new">New</span>: the big Fill | Replace tabs at the top of the panel switch between them (<kbd>R</kbd> does too). After a Fill or Replace the Fill tool stays chosen with the same settings, ready to run again (the block picker no longer opens by itself)</li>
+  <li><b>Several Replace-with blocks</b> <span class="tag new">New</span>: "+ Add blocks (each its own %)…" ticks blocks in the picker and adds them (up to 6 in all), each with its own share. Granite 15%, diorite 15% and andesite 20% turn half of the blocks found into those, the rest stays (100% at most in all; one <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes it all)</li>
+  <li><b>List</b> <span class="tag new">New</span>: Match "List" opens the picker to tick several blocks for the Find list ("Choose…" opens it again)</li>
+  <li><b>Replace</b> (<kbd>R</kbd>): replace the Find block with the Replace with block. <b>Swap</b> (<kbd>X</kbd>) swaps them, <b>Keep Data Intact</b> keeps facing and similar states, <b>Replace chance</b> sets how much is replaced (0–100%)</li>
+  <li><b>Match</b>: <b>This block</b> finds the Find block; <b>All colours</b> finds every colour or wood type of it (all 16 wools, every kind of planks...); <b>List</b> finds several blocks typed with commas, with <code>*</code> for a whole family (e.g. <code>white_wool,*_carpet</code>). The panel shows how many kinds of block it finds</li>
+  <li><b>Keep colour / wood</b>: each block found keeps its colour or wood type while the material changes. Example: Match All colours with Find = any wool and Replace with = red terracotta turns red wool into red terracotta, blue wool into blue terracotta and so on. Without it, all of them become red terracotta</li>
+  <li><b>Pick from World</b>: press it, then click a block in the world to make it the Fill / Find block (or Replace with, from the button beside Replace with); same as <kbd>Alt</kbd>+click or a middle click. Brush, Line and Biome have the same button (Biome takes the biome where you click). <kbd>Esc</kbd> or pressing it again cancels</li>
+  <li>Tick <b>Whole Overworld (every chunk)</b> to replace across the whole dimension instead of the selection (asks first; stopped with <kbd>Esc</kbd> part-way, the part done can still be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>)</li>
+</ul>
+
+<h3>Brush</h3>
+<ul>
+  <li>Left-drag to paint. Modes: Fill / Paint (the surface) / Replace / Erase / Smooth (the terrain) / Topsoil (cover the ground with a block; Depth sets how thick) / Flood Fill (fill the air in the brush with blocks or water), plus the terrain brushes Raise ↑ / Lower ↓ / Erode / Grow and Scatter (trees, plants, ores)</li>
+  <li>The panel: the shape (Sphere / Cube / Cylinder / Stamp), the size (radius slider or typed number; the wheel over the world changes it too), <b>Hollow</b> on/off, the block (click to open the same block picker as Fill) and a 3D thumbnail of the brush in real blocks (drag to turn it all the way round, wheel to zoom)</li>
+  <li><b>Advanced…</b> (or <b>Mix &amp; Mask…</b> under the block, which opens it on the Blocks tab) opens a window in the middle of the screen with the brush shown large; it updates as you change things:
+    <ul>
+      <li><b>Shape</b> tab: the X / Y / Z radius (up to 64), each with its own slider and typed number (the wheel over a row changes only that value), Same on all axes, the shell thickness (Hollow, 0 = solid), Half (keep one half only, for domes and hulls), and Yaw / Pitch to turn and tilt it, Reset Shape</li>
+      <li><b>Blocks</b> tab: starts with stone. <b>+ Add a block</b> adds another and shows a percentage slider for each; mix up to five. The shares always add up to 100% (moving one scales the others). Click a block to change it, × to take it out. <b>Only on</b> limits the brush to certain blocks (e.g. <code>grass_block,dirt</code>)</li>
+      <li><kbd>Esc</kbd>, <kbd>Enter</kbd> or <b>Done</b> closes it. Drag the big view to look at the shape from any side</li>
+    </ul>
+  </li>
+  <li><b>Stamp</b>: make a brush from the selection or the newest copy and place it again and again (trees, rocks...). The wheel or Turn 90° turns it; Random turn picks a new direction each time</li>
+  <li>Fields a mode does not use are hidden</li>
+</ul>
+
+<h3>Copy / Paste</h3>
+<ul>
+  <li>Copies stay in the list on the right. Click a thumbnail to start pasting. Delete removes it from the list, Save writes it to a file</li>
+  <li>While pasting: click to place → drag a face to move it (the wheel while dragging moves along the remaining axis; with <kbd>Ctrl</kbd>, one axis only) → <kbd>Enter</kbd> or <b>Paste</b> to finish. <b>Pick Up</b> (same as <kbd>Esc</kbd> or a double-click) attaches the placed copy to the cursor again</li>
+  <li><b>Placing in the air</b>: look around with the right button held and the copy follows the crosshair (on top of the block you look at, or in the air in front of you when looking at the sky). Left-click to place it there. The wheel with the right button held moves it nearer or further (a large copy never comes closer than where it would overlap the camera). After placing, holding the right button shows the destination with a white frame</li>
+  <li>Turning buttons (90° each): <b>Turn Y</b> (<kbd>E</kbd>: turn level about the vertical axis) / <b>Roll X</b> (<kbd>R</kbd>: tip over about the east-west axis) / <b>Roll Z</b> (<kbd>T</kbd>: tip over about the north-south axis) / <b>Flip</b> (<kbd>F</kbd>: upside down) / <b>Mirror</b> (<kbd>G</kbd>: mirror left to right on screen)</li>
+  <li>The copy shows X (red, east), Y (green, up) and Z (blue, south) arrows. Hovering a turning button (or just after pressing one) shows its axis, the turning direction and a note such as "top → south"</li>
+  <li><b>Any angle (advanced)</b>: tick it to turn about the vertical axis by any angle (1° steps). Use −/+ (15° with <kbd>Shift</kbd>), the <kbd>[</kbd> <kbd>]</kbd> keys, the angle buttons (15°, 22.5°, 30°, 45°, 60°, 75°) or the <b>ratio</b> buttons (3:1, 2:1, 1:1, 1:2, 1:3 = "how many blocks along for how many across"). A ratio makes the steps of a wall repeat evenly (2:1 is about 26.57°, and the wall shifts every 3 blocks), like a hand-built diagonal wall; angles such as 30° give uneven steps. 22.5° matches sign, banner and head directions exactly. Meant for placing buildings along diagonal roads; the preview shows the result. These fixes are automatic:
+    <ul>
+      <li>Gaps where a diagonal wall touches only at corners are filled (no see-through walls)</li>
+      <li>Blocks with contents (chests, furnaces...), beds, doors and fence gates move whole (nothing is doubled or lost, contents included). Space is cleared in front of and behind doors</li>
+      <li>Things on walls (torches, wall signs, ladders, buttons...) are reattached to a nearby wall if theirs is gone</li>
+      <li>Stairs, doors, logs and the like snap to the nearest 90°; signs, banners and heads turn in 22.5° steps</li>
+      <li>Fence, glass pane and wall connections and stair corners are recomputed</li>
+    </ul>
+    Pressing Turn Y and the like with an angle set turns the unturned shape by 90° and then applies the angle again</li>
+  <li><b>Y / X / Z tabs</b>: choose which axis −/+ and the angle and ratio buttons change. <b>Y</b> = turn, <b>X</b> = tilt about the east-west axis, <b>Z</b> = tilt about the north-south axis. Axes with an angle get a "•". Angles show as −180° to 180° (333.43° shows as −26.57°)</li>
+  <li><b>Align to 2 points…</b>: press it, then click two spots on a road. The copy is turned so its long side (X) runs from the first point to the second and is placed between them, on the lower point; then drag it to the side of the road. Turn Y (<kbd>E</kbd>) puts the other side along the road. If the angle is close to a ratio, the status bar says so, and the ratio button lines the steps up. <b>Slope</b> tilts it to the height difference between the points. <kbd>Esc</kbd> cancels</li>
+  <li>When tilting (X, Z): floors and roofs become stepped. Doors, beds and the like snap to the nearest direction, but things on walls are reattached only for turns (Y)</li>
+  <li>Hold <b>Nudge</b> and use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>Space</kbd> and <kbd>Shift</kbd> to move one block at a time</li>
+  <li><b>Copy Air / Copy Water</b>: whether air and water are pasted too. <b>Replace in this copy</b>: replace blocks inside the copy before pasting</li>
+  <li>Copies in the list remember how they were last pasted (until the app closes)</li>
+  <li>A double-click or <kbd>Esc</kbd> picks the copy up again</li>
+  <li>Choosing the Paste tool with nothing in hand shows "Clone Selection", "Paste Last Copy" and "Import a File…"</li>
+</ul>
+
+<h3>Clone (duplicate and repeat)</h3>
+<ul>
+  <li>Select an area and press <kbd>Ctrl</kbd>+<kbd>D</kbd> (or Clone in the Select panel). The selection lifts where it is; drag a face to move it</li>
+  <li><b>Repeat</b> (−/+, 1–64): how many to line up at the same spacing. Move it 10 blocks sideways with Repeat 5 and you get five, 10 blocks apart. The extra ones are outlined too</li>
+  <li><b>Paste N Copies</b> (<kbd>Enter</kbd>) finishes. One <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes them all</li>
+</ul>
+
+<h3>Import (the library)</h3>
+<ul>
+  <li>Import (<kbd>Ctrl</kbd>+<kbd>I</kbd>) opens the schematic library (starting in <code>Documents\MCEdit\Schematics</code>)</li>
+  <li>Click a thumbnail to start pasting. Hover over a long name to see all of it. Change Folder… picks another folder, Open File… any file</li>
+  <li>When there are old <code>.schematic</code> files, <b>Convert Old Files…</b> appears and converts them to the new formats in one go (the originals are left as they are)</li>
+</ul>
+
+<h3>Line (lines and curves)</h3>
+<ul>
+  <li>Click the world to place points. A translucent yellow line joins them (the world does not change yet)</li>
+  <li><b>Straight</b>: straight lines from point to point / <b>Curve</b>: a smooth curve through 3+ points / <b>Closed</b>: join the last point to the first</li>
+  <li><b>Section</b>: Line with a <b>Thickness</b> (1–15), or an Ellipse or Box cross-section swept along the line (Width, Height, Hollow, Half, the size at the first and last point) for hulls and fuselages. Width, Height and Thickness have a slider and a typed number (the wheel over a row changes it by one)</li>
+  <li><b>Details…</b>: a window in the middle of the screen with the section drawn large, block by block, as it will be placed, and sliders for Width / Height / Hollow / the size at both ends, Half and Place. <kbd>Esc</kbd>, <kbd>Enter</kbd> or <b>Done</b> closes it</li>
+  <li><b>Place</b>: <b>On top</b> stands the section on the block you clicked (a hull sits on the ground instead of half sunk in it), <b>Centred</b> puts the points in its middle, <b>Sunk in</b> hangs it below the points, <b>In air</b> turns Air aim on so points go in the air in front of the camera</li>
+  <li>A big sweep is worked out in the background: the screen never freezes ("Working out the sweep…" shows the centre line meanwhile). Draw Line waits for it</li>
+  <li><b>Continue</b>: start a new line from the last point that leaves it in the same direction and at the same size, so the pieces join smoothly</li>
+  <li><b>Mirror (Across X / Across Z)</b>: draw the same line on the other side of the centre (both sides of a hull...). The centre is at the selected point; −½ / +½ put it between blocks (even widths)</li>
+  <li>Moving points: drag the selected point's red / green / blue <b>X / Y / Z arrow</b> to move it along that axis only / drag the point (at the same height) / <kbd>Shift</kbd>+drag (up and down) / the panel's ±X/±Y/±Z. Drag the line between two points to bend it there</li>
+  <li>Adding, moving and deleting points and Clear All can be undone one step at a time with <kbd>Ctrl</kbd>+<kbd>Z</kbd> (the Undo button) / <kbd>Shift</kbd>+click: insert a point after the selected one / <kbd>PgUp</kbd> <kbd>PgDn</kbd> or the panel's ◀ ▶: select a point / <kbd>Backspace</kbd>: delete a point / <kbd>Esc</kbd>: clear all</li>
+  <li><b>Draw Line</b> (<kbd>Enter</kbd>) puts it into the world. <kbd>Ctrl</kbd>+<kbd>Z</kbd> takes it back and the points stay, so you can fix them and draw again. <b>Only into air</b> leaves existing blocks alone</li>
+  <li>Choose the block by clicking the Block field in the panel, or take one from the world with <kbd>Alt</kbd>+click</li>
+</ul>
+
+<h3>Player / Spawn (two tabs of one tool)</h3>
+<ul>
+  <li><b>Player</b>: players are drawn with Minecraft's default skins (one of nine, such as Steve and Alex, chosen from the UUID), with their head tilt and a line showing where they look (from eye height). Pick one from the list, then Move → click a block to stand them on it. Align to Camera (the camera's position and direction), Goto (fly near them), Goto View (look through their eyes)</li>
+  <li><b>Spawn</b>: click a block to move the world spawn on top of it. Goto Spawn / Spawn to Camera</li>
+</ul>
+
+<h3>Filter</h3>
+<p>Choose a tab at the top and click a filter in the list. Its description and settings appear; set the values and press <b>Run on Selection</b> (needs a selection). All can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd>. Hold <kbd>Shift</kbd> to change numbers by 10 with −/+.</p>
+<table>
+  <tr><th>Tab</th><th>Filters</th></tr>
+  <tr><td>Clean up</td><td>Drain Water (water, kelp, seagrass), Drain Lava, Remove Plants, Remove Leaves, Remove Snow, Extinguish Fire</td></tr>
+  <tr><td>Terrain</td><td>Topsoil (cover the ground with a block, to a depth), Smooth Terrain (with a strength), Fill Lakes (fill hollows with water or lava up to a height), Snow Cover</td></tr>
+  <tr><td>Plants</td><td>Plant Trees (oak, birch, spruce, jungle, cherry or mixed, with a density), Grass &amp; Flowers</td></tr>
+  <tr><td>Objects</td><td>Scatter Objects: place your own schematics (trees, ruins, rocks...) at random on the ground in the selection. Add them with <b>Add Files…</b> (several at once) or <b>Add a Copy…</b> (from the copy list), then set the count, spacing, how deep they sink, random turns (90° steps), mirroring, avoiding water and copying air. <b>Preview</b> shows where they go, <b>Shuffle</b> tries again, <b>Place</b> finishes (one <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes them all)</td></tr>
+  <tr><td>Create</td><td>Shape from Expression (fill where a formula holds), 3D Text, Pixel Art (from an image), Heightmap (terrain from a greyscale image)</td></tr>
+  <tr><td>Mobs</td><td>Change Mob Type, Make Invincible, Stop Despawning, Freeze (No AI), Add Potion Effect (effect, level, seconds, or forever), Remove Mobs. The mob list shows the kinds in the area first, with counts. "any" means every mob</td></tr>
+  <tr><td>Find</td><td>Find Blocks: list a block in the area, nearest first. Go There flies to one</td></tr>
+</table>
+
+<h3>Biome (a tab of Filter)</h3>
+<ul>
+  <li>Open the Filter tool and choose the <b>Biome</b> tab at the top of the panel</li>
+  <li>Pick a biome from the list (with search) and press <b>Set Biome in Selection</b>. The game stores biomes in 4×4×4 cells, so the edges may reach a little past the selection</li>
+  <li>Grass and leaf colours follow. <kbd>Alt</kbd>+click takes the biome from the world</li>
+</ul>
+
+<h3>Chunk</h3>
+<ul>
+  <li><b>Delete Chunks</b>: delete the chunks the selection touches. Minecraft generates new terrain there when a player comes near</li>
+  <li><b>Relight Chunks</b>: make the game recompute light (fixes areas that are too dark or too bright)</li>
+  <li><b>Select Chunks</b>: grow the selection to chunk borders</li>
+  <li><b>Prune</b>: delete every chunk <b>outside</b> the selection (to make a map smaller for sharing). To prevent accidents it works only while <kbd>Alt</kbd> is held, and asks once more</li>
+  <li>Delete and Prune can be undone with <kbd>Ctrl</kbd>+<kbd>Z</kbd> until you save</li>
+</ul>
+
+<h2 id="other">7. Other features</h2>
+
+<h3 id="edit">Editing chests and signs</h3>
+<ul>
+  <li>Point at a chest or sign and press <kbd>E</kbd> to open the editor (also from Edit NBT… in the Select tool)</li>
+  <li><b>Signs</b> (hanging signs too): type straight onto the four lines of the front and back, as in the game. <kbd>↑</kbd><kbd>↓</kbd> <kbd>Tab</kbd> move between lines, <kbd>Ctrl</kbd>+<kbd>V</kbd> pastes. Set the text colour (16 colours), glowing text and Waxed. A "!" appears when a line is likely too long for the game</li>
+  <li><b>Chests, barrels, shulker boxes, furnaces, hoppers, dispensers and the like</b>: the contents in the game's grid. Pick a slot and edit it on the right
+    <ul>
+      <li>Item: click and search (English, Japanese or hiragana)</li>
+      <li>Count (up to the stack size), name, enchantments (+ Add enchantment…, level with −/+, red past the usual maximum)</li>
+      <li>Drag items to another slot. <kbd>Delete</kbd> empties a slot</li>
+    </ul>
+  </li>
+  <li><b>Apply</b> sets it (undo with <kbd>Ctrl</kbd>+<kbd>Z</kbd>). For anything else, <b>Advanced (NBT)…</b> opens a tree editor for experienced users</li>
+</ul>
+
+<h3>Air aim and symmetry (top bar)</h3>
+<ul>
+  <li><b>Air</b> (<kbd>Q</kbd>): Select, Chunk, Brush, Line and Paste aim at the air a set distance away instead of the block behind it (<kbd>Ctrl</kbd>+wheel or the slider at the bottom of the panel sets 1–128 blocks). For building in the air</li>
+  <li><b>Sym</b>: brushes and the Line tool also place a mirror image across X, Z or both</li>
+</ul>
+
+<h3>Waypoints… (top bar)</h3>
+<p>Name the current camera position (Add Current View) and come back to it from the list with Go To. You can also type X Y Z to go there. Kept per world in the settings folder; nothing is written to the world files.</p>
+
+<h3>Options and Help</h3>
+<p><b>Options</b> on the menu screen sets mouse sensitivity, invert mouse, move speed, field of view (FOV), the hints at the bottom left, the <b>frame rate limit</b> (30 / 60 / 120 / 144 / none), <b>vertical sync</b> and <b>Slow down while idle</b> (15 fps when nothing happens, for less heat) (kept for next time).<br>Below them are the folders: <b>Schematics folder</b> (where Import / Export / the schematic list start; default <code>Documents\MCEdit\Schematics</code>) and <b>Screenshots folder</b> (where <kbd>F2</kbd> saves). <b>Change…</b> picks one, <b>Default</b> resets it. <b>Screenshots…</b> / <b>Schematics…</b> under <b>FOLDERS</b> at the top right of the menu screen open those folders in Explorer. <b>Help</b> (<kbd>F1</kbd>) lists the controls.</p>
+
+<h3>World Info… (top bar)</h3>
+<p>Change the world name, game mode, difficulty, hardcore, cheats, time (with sunrise, noon, sunset and midnight buttons), weather and game rules. Save with <kbd>Ctrl</kbd>+<kbd>S</kbd>.</p>
+
+<h3>Pick Block (eyedropper)</h3>
+<p>With any tool, <kbd>Alt</kbd>+click (or the middle mouse button) takes the block under the cursor: the Fill block in Fill (Replace with if <kbd>Shift</kbd> is held too), the brush's block in Brush, the line's block in Line, the biome in Biome.</p>
+
+<h3>Block info</h3>
+<p>The top left shows the coordinates, name, state and biome of the block under the cursor. Blocks with data, such as chests, show "E to edit". Show… → Block Info turns it on and off.</p>
+
+<h3>Crash recovery</h3>
+<p>While there are unsaved edits, the changes are copied aside about once a minute (nothing is written to the world itself). If the app crashes, opening the same world again asks "Restore unsaved edits?"; Restore brings your edits back (then save with <kbd>Ctrl</kbd>+<kbd>S</kbd>).</p>
+
+<h2 id="keys">8. Keys</h2>
+<table>
+  <tr><th>Key</th><th>Action</th></tr>
+  <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Space</kbd> / <kbd>Shift</kbd></td><td>Move / rise / sink (<kbd>C</kbd>: slowly)</td></tr>
+  <tr><td>Hold the right button</td><td>Look around</td></tr>
+  <tr><td>Wheel</td><td>Tool distance, brush size, overlapping faces (zoom in the map view)</td></tr>
+  <tr><td><kbd>Tab</kbd></td><td>Map View on/off</td></tr>
+  <tr><td><kbd>1</kbd>–<kbd>8</kbd></td><td>Tools (Select, Brush, Fill, Line, Paste, Filter, Player, Chunk)</td></tr>
+  <tr><td><kbd>Q</kbd></td><td>Air aim on/off</td></tr>
+  <tr><td><kbd>F1</kbd></td><td>Help (all controls)</td></tr>
+  <tr><td><kbd>F2</kbd></td><td>Screenshot (saved in the <code>screenshots</code> folder; for bug reports)</td></tr>
+  <tr><td><kbd>F3</kbd></td><td>Hide the UI to see only the 3D view (<kbd>F3</kbd> or <kbd>Esc</kbd> brings it back; clicks do nothing while hidden)</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Clone the selection</td></tr>
+  <tr><td><kbd>Delete</kbd></td><td>Delete the blocks in the selection</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Open a world / save / close and go to the menu</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / redo</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>Copy / cut / paste</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>I</kbd> / <kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Import (the library) / export the selection</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Change the view distance</td></tr>
+  <tr><td><kbd>E</kbd></td><td>Edit the chest, sign or the like under the cursor (turns the copy while pasting)</td></tr>
+  <tr><td><kbd>Alt</kbd>+click / middle button</td><td>Pick Block</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Cancel an action or close a dialog (with nothing to cancel: to the menu)</td></tr>
+  <tr><td>Fill: <kbd>R</kbd> / <kbd>X</kbd> / <kbd>Enter</kbd></td><td>Replace mode / swap blocks / run</td></tr>
+  <tr><td>Paste: <kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>F</kbd> <kbd>G</kbd> / <kbd>Enter</kbd></td><td>Turn Y, Roll X, Roll Z, Flip, Mirror / paste</td></tr>
+  <tr><td>Paste: <kbd>[</kbd> <kbd>]</kbd></td><td>Turn the Any angle axis (Y/X/Z) by 1° (<kbd>Shift</kbd>: 15°)</td></tr>
+  <tr><td>Line: <kbd>Enter</kbd> / <kbd>Backspace</kbd> / <kbd>Esc</kbd></td><td>Draw the line / delete a point / clear all</td></tr>
+</table>
+
+<h2 id="formats">9. File formats</h2>
+<table>
+  <tr><th>Format</th><th>What</th></tr>
+  <tr><td><code>.schem</code></td><td>WorldEdit / FAWE (reads v1–v3, writes v2)</td></tr>
+  <tr><td><code>.litematic</code></td><td>Litematica</td></tr>
+  <tr><td><code>.nbt</code></td><td>Minecraft structure files (structure blocks, /place)</td></tr>
+  <tr><td><code>.schematic</code></td><td>MCEdit / old WorldEdit (the pre-1.13 format). Converted to 1.21 blocks on import, contents (chest items, sign text...) included</td></tr>
+</table>
+
+<h2 id="limits">10. Not yet done / limitations</h2>
+<ul>
+  <li>MCEdit's external Python filters (.py) cannot be loaded. The common ones are built into the Filter tool</li>
+  <li>Chests, signs and the like show only their shape and colour; sign text, banner patterns and head skins are not drawn (the data is kept)</li>
+  <li>Entity models stand still (no walking or attacking). Villager profession clothes and mobs without models (horses, cats...) are not drawn as such (they show as a box of their size with a name and icon)</li>
+  <li>Players are drawn with Minecraft's nine default skins (chosen from the UUID), not each player's own skin</li>
+  <li>Stack limits in the chest editor are guessed from the item name; a few items may differ</li>
+  <li>The sign editor shows one text colour for the whole side (signs with a colour per line look different there, but the data is kept)</li>
+  <li>A world open in the game cannot be opened. Always close Minecraft first, and close the world in Daiku Editor before opening it in Minecraft</li>
+  <li>Very large edits (whose recovery copy would pass 1.5 GB) get no crash-recovery copy</li>
+</ul>
+
+<h2 id="test">11. What to test and how to report</h2>
+<h3>Please check especially</h3>
+<ol>
+  <li><b>Whether saved worlds open and play correctly in Minecraft</b> (most important)
+    <ul>
+      <li>Chest contents (enchanted tools, named items) and sign text are the same in the game</li>
+      <li>Lines drawn with Line, Fill / Replace and pasted buildings are right</li>
+      <li>Areas cleared with Delete Chunks generate anew, with no missing terrain or errors</li>
+      <li>Settings changed in World Info (game mode, game rules...) took effect</li>
+    </ul>
+  </li>
+  <li><b>Typing</b>: text in signs and item search, including input methods for other languages</li>
+  <li><b>Feel</b>: confusing buttons, controls that do not do what you expect, flicker or slowness</li>
+  <li><b>Large worlds and large areas</b>: waiting times and memory use (Task Manager)</li>
+  <li><b>Recovery</b>: edit, wait a minute, end Daiku Editor in Task Manager → open the same world again: does "Restore unsaved edits?" appear and bring the edits back?</li>
+</ol>
+
+<h3>If you find a problem</h3>
+<p>Please report it with the following. <b>How to Report Bugs.txt</b> in the same folder has the details.</p>
+<ul>
+  <li>What you did (the steps), what happened and what you expected</li>
+  <li>Screenshots: press <kbd>F2</kbd>; they are saved in <code>DaikuEditor\screenshots</code> (works while an error confirmation is open). <kbd>F3</kbd> hides the buttons to show only the 3D view (<kbd>F3</kbd> or <kbd>Esc</kbd> brings them back). In a small Windows error box, <kbd>Ctrl</kbd>+<kbd>C</kbd> copies its text</li>
+  <li>If the app stopped: <code>daiku-editor-error.log</code> in the <code>DaikuEditor</code> folder (or <code>%TEMP%</code> if that is read-only); if it vanished suddenly, <code>daiku-editor-crash.log</code> (after the next start, <code>daiku-editor-crash-&lt;date&gt;.log</code>)</li>
+  <li>If an error message box appeared: <code>daiku-editor-messages.log</code> (a record of what it said)</li>
+  <li>Problems in Minecraft: <code>%APPDATA%\.minecraft\logs\latest.log</code></li>
+</ul>
+
+<h2 id="trouble">12. Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>What to do</th></tr>
+  <tr><td>Does not start, or closes at once</td><td>Check that you extracted the zip. Please report <code>daiku-editor-error.log</code></td></tr>
+  <tr><td>"Windows protected your PC"</td><td>"More info" → "Run anyway"</td></tr>
+  <tr><td>Blocks are plain coloured boxes</td><td>Minecraft 1.21.11 may not be installed (or never started). Start 1.21.11 once in the launcher</td></tr>
+  <tr><td>The world will not open (already open)</td><td>Close Minecraft. Also check that it is not open in another Daiku Editor</td></tr>
+  <tr><td>Saved by mistake</td><td><code>_old1</code>–<code>_old3</code> in the world are the states from one to three saves ago. If unsure, start again from the copy you made first</td></tr>
+  <tr><td>The view does not turn</td><td>The view turns only while the right button is held</td></tr>
+</table>
+
+<p class="muted" style="margin-top:40px">Daiku Editor is an unofficial tool. NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Minecraft is a trademark of Mojang Synergies AB. Daiku Editor is a new program modelled on MCEdit / MCEdit-Unified: the behaviour, look and source code of MCEdit-Unified 1.5.6.0 served as a reference. It is not a fork of MCEdit and is not affiliated with its developers. Thanks to the MCEdit developers. Always back up your worlds before editing. This software is provided free of charge and as is, with no warranty of any kind, including that it works or fits a particular purpose. The author is not liable for any damage from using it or from being unable to use it (including broken or lost worlds and data), except in case of intent or gross negligence. The full terms are in LICENSE (MIT License).</p>
+
+</div>
+</body>
+</html>

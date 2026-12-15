@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daiku Editor 操作ガイド（テスト版 0.1.0 alpha）</title>
+<style>
+  :root { --ink:#1d1f21; --muted:#5d6268; --line:#d9dcdf; --accent:#8a6d00; --bg:#fbfbf9; --code:#f1f2ef; --warn:#fff4e0; --warnline:#e0a43c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif; font-size:15px; line-height:1.75; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  h2 { font-size: 21px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  p, li { max-width: 70ch; }
+  ul, ol { padding-left: 1.4em; }
+  li { margin: 3px 0; }
+  kbd { display:inline-block; padding:0 6px; border:1px solid #b9bcbf; border-bottom-width:2px; border-radius:4px; background:#fff; font-family:Consolas,monospace; font-size:13px; line-height:1.6; }
+  code { background: var(--code); padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eff0ec; font-weight: 600; white-space: nowrap; }
+  td:first-child { white-space: nowrap; }
+  .note { background: var(--warn); border-left: 4px solid var(--warnline); padding: 12px 16px; margin: 16px 0; }
+  .note strong { display:block; margin-bottom: 4px; }
+  nav { background:#fff; border:1px solid var(--line); padding: 12px 18px; margin: 8px 0 8px; }
+  nav ol { margin: 0; columns: 2; column-gap: 32px; }
+  .tag { display:inline-block; font-size:12px; padding:0 7px; border-radius:10px; background:#e8e4d4; color:#5a4b00; margin-left:6px; vertical-align: 2px; }
+  .new { background:#dff0e0; color:#245c2a; }
+  .muted { color: var(--muted); }
+  @media print { body { background:#fff; } nav { display:none; } h2 { break-after: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Daiku Editor 操作ガイド</h1>
+<p class="sub">テスト版 0.1.0 alpha ・ Minecraft Java Edition 1.21.11 用ワールドエディタ（Windows 64bit）・ <a href="Guide.html">English</a></p>
+
+<div class="note">
+  <strong>テストの前に必ずお読みください</strong>
+  これはアルファ版（試作品）です。<b>大切なワールドを直接開かず、必ずコピーを作って、そのコピーで試してください。</b>
+  Minecraft でワールドを開いている間は、このアプリでは開けません。
+</div>
+
+<nav>
+<ol>
+  <li><a href="#env">動作環境</a></li>
+  <li><a href="#start">zip の展開と起動</a></li>
+  <li><a href="#copy">テスト用ワールドの準備</a></li>
+  <li><a href="#screen">画面の見方</a></li>
+  <li><a href="#basic">基本操作（移動・選択・保存）</a></li>
+  <li><a href="#tools">ツールごとの使い方</a></li>
+  <li><a href="#other">その他の機能</a></li>
+  <li><a href="#keys">キー操作一覧</a></li>
+  <li><a href="#formats">読み書きできるファイル</a></li>
+  <li><a href="#limits">未実装・制限</a></li>
+  <li><a href="#test">テストで見てほしい点・報告方法</a></li>
+  <li><a href="#trouble">困ったとき</a></li>
+</ol>
+</nav>
+
+<h2 id="env">1. 動作環境</h2>
+<ul>
+  <li>Windows 10 / 11（64bit）。OpenGL が使えるグラフィックドライバー</li>
+  <li><b>Minecraft Java Edition 1.21.11 がインストール済みであること</b>（公式ランチャーで一度 1.21.11 を起動していれば OK）
+    <ul>
+      <li>ブロックの見た目・アイテム名・アイコンは、PC にあるゲーム本体から読み込みます。このアプリには Minecraft の素材は入っていません</li>
+      <li>読み込む場所：<code>%APPDATA%\.minecraft\versions\1.21.11\1.21.11.jar</code>（ない場合は、入っている 1.18 以降で一番新しい版）。1.17 以前のワールドの見た目もこの JAR で描きます</li>
+      <li><b>起動には 1.18 以降の Minecraft が必要です。</b>1.17 以前のバージョンしか入っていない環境では、ブロックの種類を読み取れず、すべて灰色で表示されて正しく使えません。1.17 以前のワールドを編集するときも、1.18 以降（できれば 1.21.11）をランチャーで一度起動しておいてください</li>
+    </ul>
+  </li>
+  <li><b>対応するワールド：1.6 ～ 1.21.11</b>
+    <ul>
+      <li>開いたワールドのバージョンはタイトルバーに表示されます</li>
+      <li>ブロック一覧はワールドと同じバージョンの JAR から作ります。その JAR がないときは画面下に「ランチャーで ○○ を一度起動してください」と出ます（それまでは 1.21.11 の一覧です）</li>
+      <li>1.17 以前のワールドは、そのバージョンの形式のまま読み書きします（変換はしません。編集していないブロックはそのまま）。高さは 0 ～ 255。1.12 以前は、そのバージョンにあるブロックだけが一覧に出ます。Forge などの MOD のブロックは名前で表示し、そのまま残します</li>
+      <li>1.13 以前のワールドは光の情報を保存時に計算し直します。1.7 以前のワールドはバージョンの記録がないため、開くときに 1.7 / 1.6 を選びます（Forge のワールドは自動）</li>
+      <li>新しいバージョンのブロックを古いワールドに貼り付けると、そのバージョンに無いものは保存時に空気になります。1.1 以前（.mcr 形式）は開けません。26.1 以降のワールドは、まだ開けません（26.1 でワールドの保存のしかたが変わったため）</li>
+    </ul>
+  </li>
+  <li><b>言語：</b>Options の「Language（言語）」で 日本語 / English を切り替えられます（Auto は Windows の表示言語）。ブロック・Mob・バイオーム名はゲーム本体の言語データから表示します</li>
+  <li>Python などのインストールは不要です</li>
+</ul>
+
+<h2 id="start">2. zip の展開と起動</h2>
+<ol>
+  <li>受け取った <code>DaikuEditor-0.1.0-alpha-win64.zip</code> を右クリック →「すべて展開…」を選び、好きな場所（デスクトップなど）に展開します。
+    <br><span class="muted">zip のまま中の exe を開くと動きません。必ず展開してください。</span></li>
+  <li>展開してできた <code>DaikuEditor</code> フォルダを開き、<b><code>DaikuEditor.exe</code></b> をダブルクリックします。</li>
+  <li>「Windows によって PC が保護されました」と出た場合は、「詳細情報」→「実行」を押してください（署名のない新しいアプリのため表示されます）。</li>
+  <li>メインメニューが開いたら「Open World…」（または <kbd>Ctrl</kbd>+<kbd>O</kbd>）で、ワールドのフォルダ（<code>level.dat</code> が入っているフォルダ）を選びます。
+    <br><span class="muted">2回目からは、メニューの RECENT WORLDS（最近開いたワールド）をクリックするか、Quick Load で前回のワールドをすぐ開けます。RECENT WORLDS は1〜5番の決まった枠で、開いても順番は入れ替わりません（新しいワールドは空いた枠か、一番長く開いていない枠に入ります）。前回開いたワールドには「last opened」と出ます。</span></li>
+</ol>
+<p><code>DaikuEditor</code> フォルダの中のファイル（<code>_internal</code> フォルダなど）は exe と一緒に置いたままにしてください。exe だけを別の場所へ移すと起動しません。インストールはしないので、やめるときはフォルダごと削除するだけです。</p>
+<p class="muted">設定・最近開いたワールド・サムネイル・自動の控えは <code>%APPDATA%\DaikuEditor</code> に保存されます。</p>
+
+<h2 id="copy">3. テスト用ワールドの準備</h2>
+<ol>
+  <li>Minecraft を終了します（ワールドを開いたままだと編集できません）。</li>
+  <li>エクスプローラーのアドレス欄に <code>%APPDATA%\.minecraft\saves</code> と入力して開きます。</li>
+  <li>試したいワールドのフォルダをコピーして、同じ場所に貼り付けます（「ワールド名 - コピー」ができます）。</li>
+  <li>Daiku Editor では、この<b>コピーのほう</b>を開きます。</li>
+  <li>編集して <kbd>Ctrl</kbd>+<kbd>S</kbd> で保存し、Daiku Editor でワールドを閉じてから Minecraft で開くと結果を確認できます。</li>
+</ol>
+
+<h2 id="screen">4. 画面の見方</h2>
+<table>
+  <tr><th>場所</th><th>内容</th></tr>
+  <tr><td>上部バー</td><td>左：Menu（メニューへ戻る）、ディメンション切替（Overworld / Nether / End）、View（描画距離）、Show ▾（エンティティ・エンティティの枠線・チャンク境界・ブロック情報・裏面を描かない（MCEdit方式）・フレームレート（FPS）の表示切替）、Map View（俯瞰表示）。右：保存状態（Unsaved changes / All saved）、Save、World Info…、Waypoints…、Help（<kbd>F1</kbd>）</td></tr>
+  <tr><td>左上</td><td>ワールド名と、カーソルの下のブロック情報（<code>XYZ</code> 座標・名前・状態・バイオーム）。座標は F3 画面の Targeted Block と同じワールド座標です</td></tr>
+  <tr><td>左のパネル</td><td>選んでいるツールの設定とボタン</td></tr>
+  <tr><td>下のツール列</td><td>8つのツール：Select / Brush / Fill / Line / Paste / Filter / Player / Chunk（左から <kbd>1</kbd>〜<kbd>8</kbd>）。マウスを乗せると説明が出ます。Copy・Clone・Import は Select と Paste のパネルに、Biome は Filter のタブに、Spawn は Player のタブにまとめました</td></tr>
+  <tr><td>右側</td><td>コピーした物の一覧（サムネイル付き、最大32件）</td></tr>
+  <tr><td>最下部</td><td>操作のヒントやメッセージ（ステータス）と、選択範囲の大きさ</td></tr>
+  <tr><td>描画 <span class="tag new">新機能</span></td><td>MCEdit と同じく、ブロックの面の裏側は描きません。地中や壁の中にカメラを入れると、洞窟や部屋などの空洞が透けて見えます（Show ▾ の「裏面を描かない（MCEdit方式）」でオン/オフ）。ガラス・色付きガラス・氷は奥のブロックが透けて見えます。View パネルの詳細表示は最大 48 チャンク（25 以上は使うメモリの目安を表示）。選択範囲の箱の濃さは Select / Chunk パネル下の「選択範囲の濃さ」で調整できます</td></tr>
+  <tr><td>エンティティ</td><td>豚・牛・羊（毛の色・毛刈り済み）・鶏・オオカミ・ゾンビ・スケルトン・クリーパー・クモ・エンダーマン・村人・アイアンゴーレム・防具立てなどは、ゲームのテクスチャを使ったモデルで向きと頭の角度どおりに表示します。モデルのないものは大きさの半透明の箱と、名前・スポーンエッグのアイコンで表示します。Show ▾ の <b>Entity Outlines</b> をオンにすると、全エンティティの当たり判定の大きさの薄い枠線（壁の向こうでもうっすら見える）と、近くのものの名前が出ます。<br>表示の組み合わせ：<b>Entities</b> オン＝モデル（Entity Outlines もオンなら枠線つき）／ <b>Entities</b> オフ・Entity Outlines オン＝モデルなしで、全エンティティを大きさの半透明の箱と枠線で表示（軽い表示）／ 両方オフ＝エンティティを完全に非表示</td></tr>
+</table>
+
+<h2 id="basic">5. 基本操作</h2>
+
+<h3>カメラの移動</h3>
+<ul>
+  <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>：向いている方向へ移動。<kbd>Space</kbd> で上昇、<kbd>Shift</kbd> で下降。<kbd>C</kbd> を押している間はゆっくり移動</li>
+  <li><b>右クリックを押している間</b>だけ、マウスで視点を回せます（離すとカーソルが戻ります）</li>
+  <li><kbd>Tab</kbd>：上空からの俯瞰表示（Map View）と通常表示の切替。俯瞰中は右ドラッグで移動、ホイールで拡大縮小</li>
+  <li><kbd>Ctrl</kbd>+<kbd>F</kbd>：描画距離の切替</li>
+</ul>
+
+<h3>範囲の選択（Select ツール）</h3>
+<ul>
+  <li>ブロックを左クリック → マウスを動かすと箱が伸びる → もう一度左クリックで確定</li>
+  <li>空中に始点を置くとき：右クリックを押したまま左クリック（照準の位置が青い始点）。右クリックを押したまま移動すると黄色い終点が付いてきて、左クリックで確定</li>
+  <li>確定後は、箱の面にカーソルを合わせる（オレンジ色に光る）とドラッグで大きさを変えられます。重なった面はホイールで切替</li>
+  <li>画面下中央の ±X / ±Y / ±Z ボタンで、選択範囲を1ブロックずつ移動</li>
+  <li>選択範囲の変更も <kbd>Ctrl</kbd>+<kbd>Z</kbd> で元に戻せます</li>
+</ul>
+
+<h3>保存と元に戻す</h3>
+<ul>
+  <li>編集は <kbd>Ctrl</kbd>+<kbd>S</kbd> を押すまでファイルに書き込まれません。上部に「Unsaved changes」と出ている間は未保存です</li>
+  <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> 元に戻す / <kbd>Ctrl</kbd>+<kbd>Y</kbd>（または <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>）やり直し。上部の <b>Undo</b> / <b>Redo</b> ボタンでも同じです <span class="tag new">新機能</span>（戻せる操作がないときは灰色）</li>
+  <li>保存のたびに、書き換えたファイルは <code>_old1</code>〜<code>_old3</code> の名前で3世代までワールド内に残ります</li>
+  <li>未保存のまま閉じようとすると「Save your changes before closing?」と確認が出ます（Save / Don't Save / Cancel）</li>
+</ul>
+
+<h2 id="tools">6. ツールごとの使い方</h2>
+
+<h3>Select（選択）</h3>
+<p>範囲を選び、左のパネルのボタンで操作します。よく使うボタンだけを表示し、<b>More ▾（その他）</b> <span class="tag new">整理</span> を押すと Hollow・Delete Entities・Analyze・Edit NBT…・Edit Block… がその下に開きます（<b>Less ▴（閉じる）</b> でたたむ）。</p>
+<ul>
+  <li><b>Deselect</b>：選択解除。選択をチャンクの境界と全高まで広げるには Chunk ツールの <b>Select Chunks</b> を使います</li>
+  <li><b>Delete Blocks</b>（<kbd>Delete</kbd>）：範囲のブロックを空気に ／ <b>Delete Entities</b>（その他）：範囲のモブ・防具立てなどを削除</li>
+  <li><b>Hollow</b>（その他）：中をくり抜いて厚さ1の殻にする</li>
+  <li><b>Copy</b>（<kbd>Ctrl</kbd>+<kbd>C</kbd>）／ <b>Cut</b>（<kbd>Ctrl</kbd>+<kbd>X</kbd>・コピーしてから範囲を空気に）<span class="tag new">ボタン追加</span> ／ <b>Paste</b>（<kbd>Ctrl</kbd>+<kbd>V</kbd>）</li>
+  <li><b>Clone</b>（<kbd>Ctrl</kbd>+<kbd>D</kbd>）：選択範囲をその場で持ち上げて複製（下の「Clone」参照）</li>
+  <li>範囲を選んでいないときはボタンが灰色になります。ボタンの横にショートカットキーを表示しています</li>
+  <li><b>Export</b>（<kbd>Ctrl</kbd>+<kbd>E</kbd>）：範囲をファイルに書き出し</li>
+  <li><b>Analyze</b>：範囲内のブロックの種類・個数・割合を一覧。Save CSV… で Excel で開けるファイルに保存。ブロックをダブルクリックすると Fill のブロックになります</li>
+  <li><b>Edit NBT…</b>：範囲内のチェスト・看板・モブなどを選んで編集（<a href="#edit">「チェスト・看板の編集」</a>参照）</li>
+  <li><b>Edit Block…</b> <span class="tag new">ボタン追加</span>：押してからチェスト・看板・樽などをクリックすると、選択なしでその場で編集（<kbd>E</kbd> キーと同じ）。範囲を選んでいなくても使えます</li>
+</ul>
+
+<h3>Fill（塗りつぶし・置換）</h3>
+<ul>
+  <li>範囲を選んでから Fill を選ぶと、ブロック選択画面が開きます（文字を打つと検索）。<b>Fill</b>（<kbd>Enter</kbd>）で範囲をそのブロックで埋めます</li>
+  <li><b>塗りつぶし ⇄ 置換</b> <span class="tag new">新機能</span>：パネル上部の大きな「塗りつぶし｜置換」タブで切り替えます（<kbd>R</kbd> キーでも切替）。塗りつぶし・置換のあとも Fill ツールのままなので、同じ設定で続けて実行できます（ブロック選択画面も自動では開きません）</li>
+  <li><b>置換後のブロックを複数</b> <span class="tag new">新機能</span>：「＋ ブロックを追加（それぞれの割合で）…」で、一覧からブロックにチェックを入れて追加します（最大6種類）。それぞれの割合（%）を入力でき、例えば花崗岩 15%・閃緑岩 15%・安山岩 20% なら、見つかったブロックの半分がその割合で置き換わり、残りはそのままです（合計 100% まで。<kbd>Ctrl</kbd>+<kbd>Z</kbd> 1回で全部戻ります）</li>
+  <li><b>リスト</b> <span class="tag new">新機能</span>：対象の「リスト」を押すと一覧が開き、複数のブロックにチェックを入れて検索リストを作れます（「選択…」でやり直し）</li>
+  <li><b>Replace</b>（<kbd>R</kbd>）：Find のブロックを Replace with のブロックに置き換え。<b>Swap</b>（<kbd>X</kbd>）で入れ替え、<b>Keep Data Intact</b> で向きなどを保持、<b>Replace chance</b> で置き換える割合（0〜100%）</li>
+  <li><b>Match（対象）</b> <span class="tag new">新機能</span>：<b>This block（このブロック）</b>＝Find のブロック ／ <b>All colours（色違い全部）</b>＝そのブロックの全色・全木材をまとめて（羊毛16色すべて、板材すべてなど）／ <b>List（リスト）</b>＝カンマ区切りで複数指定。<code>*</code> で種類をまとめて指定できます（例 <code>white_wool,*_carpet</code>）。見つかるブロックの種類数がパネルに表示されます</li>
+  <li><b>Keep colour / wood（色・木の種類を保つ）</b> <span class="tag new">新機能</span>：見つかったブロックの色や木の種類はそのままで素材だけ変えます。例：対象を「色違い全部」、Find を羊毛、Replace with を赤のテラコッタにすると、赤の羊毛は赤のテラコッタ、青の羊毛は青のテラコッタに。チェックなしなら全部赤のテラコッタになります</li>
+  <li><b>Pick from World</b> <span class="tag new">ボタン追加</span>：押してからワールドのブロックをクリックすると、そのブロックを Fill / Find（Replace with の横のボタンなら Replace with）に設定（<kbd>Alt</kbd>+クリック・中クリックと同じ）。Brush・Line・Biome のパネルにも同じボタンがあります（Biome ではクリックした場所のバイオーム）。<kbd>Esc</kbd> またはもう一度押すと取り消し</li>
+  <li><b>Whole Overworld (every chunk)</b> にチェックを入れると、選択範囲ではなくディメンション全体を置換します（確認あり。<kbd>Esc</kbd> で途中で止めても、そこまで <kbd>Ctrl</kbd>+<kbd>Z</kbd> で戻せます）</li>
+</ul>
+
+<h3>Brush（ブラシ）</h3>
+<ul>
+  <li>左ドラッグで塗ります。モード：fill（埋める）/ paint（表面を塗る）/ replace（置換）/ erase（消す）/ smooth（地形をなめらかに）/ topsoil（地表を指定ブロックで覆う。Depth で厚さ）/ flood（ブラシ内の空気をブロックや水で満たす）、地形ブラシの Raise ↑（盛る）/ Lower ↓（削る）/ Erode（侵食）/ Grow（成長）、Scatter（木・草花・鉱石をばらまく）</li>
+  <li>パネル：形（Sphere 球 / Cube 立方体 / Cylinder 円柱 / Stamp）、大きさ（半径のスライダーまたは数値入力。ワールド上のホイールでも変更）、<b>Hollow</b>（中空）、ブロック（クリックで Fill と同じブロック選択）、実際のブロックで描いたブラシの 3D 表示（ドラッグで一周回転、ホイールで拡大縮小）</li>
+  <li><b>Advanced…</b>（ブロック下の <b>Mix &amp; Mask…</b> なら Blocks タブで開きます）で、ブラシを大きく表示した詳細設定ウィンドウが画面中央に開きます。変更はすぐ表示に反映されます：
+    <ul>
+      <li><b>Shape</b> タブ：X / Y / Z の半径（最大 64）をそれぞれスライダーと数値入力で指定（行の上のホイールではその値だけ変わります）、Same on all axes（全軸同じ）、殻の厚さ（Hollow、0 = 中まで詰める）、Half（半分だけ残す。ドームや船体に）、Yaw / Pitch で回転と傾き、Reset Shape</li>
+      <li><b>Blocks</b> タブ：最初は石。<b>+ Add a block</b> でブロックを足すと、それぞれに配合率（%）のスライダーが付きます。最大 5 種類まで。合計は常に 100%（1つを動かすと他が比率を保って調整されます）。ブロックをクリックで変更、× で外します。<b>Only on</b> で塗る対象のブロックを限定（例 <code>grass_block,dirt</code>）</li>
+      <li><kbd>Esc</kbd>・<kbd>Enter</kbd>・<b>Done</b> で閉じます。大きな表示はドラッグで好きな向きから確認できます</li>
+    </ul>
+  </li>
+  <li><b>Stamp</b>：選択範囲や最新のコピーからブラシを作り、何度でも置けます（木・岩など）。ホイールまたは Turn 90° で回転、Random turn で毎回ランダムな向き</li>
+  <li>使わない欄はモードに応じて隠れます</li>
+</ul>
+
+<h3>Copy / Paste（コピーと貼り付け）</h3>
+<ul>
+  <li>コピーした物は右側の一覧に残ります。サムネイルをクリックすると貼り付け開始。Delete で一覧から削除、Save でファイルに保存</li>
+  <li>貼り付け中：クリックで置く → 面をドラッグで移動（ドラッグ中のホイールで残りの軸、<kbd>Ctrl</kbd> で1軸だけ）→ <kbd>Enter</kbd> または <b>Paste</b> で確定。<b>Pick Up</b> ボタン（<kbd>Esc</kbd>・ダブルクリックと同じ）で置いた物を再びカーソルに付けます</li>
+  <li><b>空中に置く</b> <span class="tag new">新機能</span>：右クリックを押したまま見回すと、コピーが画面中央の照準に付いてきます（近くのブロックを向いていればその上、空を向いていれば目の前の空中）。そのまま左クリックでそこに置きます。右クリックを押したままホイールで近く・遠くに調整（大きな物はカメラに重ならない距離より近くにはなりません）。置いた後に右クリックを押すと、移動先が白い枠で表示されます</li>
+  <li>向きを変えるボタン（どれも90°ずつ）：<b>Turn Y</b>（<kbd>E</kbd>・縦軸で水平に回す）／ <b>Roll X</b>（<kbd>R</kbd>・東西の軸で横倒し）／ <b>Roll Z</b>（<kbd>T</kbd>・南北の軸で横倒し）／ <b>Flip</b>（<kbd>F</kbd>・上下反転）／ <b>Mirror</b>（<kbd>G</kbd>・画面の左右で鏡像）</li>
+  <li>貼り付け中の物には、X（赤・東）・Y（緑・上）・Z（青・南）の矢印が出ます。回転ボタンにマウスを乗せる（または押した直後）と、その軸と回る向きの矢印、「top → south」のような説明が表示されます</li>
+  <li><b>Any angle (advanced)</b> <span class="tag new">新機能</span>：チェックを入れると縦軸まわりに好きな角度（1°単位）で回せます。−/+（<kbd>Shift</kbd> で15°ずつ）、<kbd>[</kbd> <kbd>]</kbd> キー、角度のボタン（15°・22.5°・30°・45°・60°・75°）に加えて、<b>比率（Ratio）</b>のボタン（3:1・2:1・1:1・1:2・1:3 ＝「何マス進んで何マスずれるか」）でも指定できます。比率で選ぶと壁の段々が同じ長さで規則正しく繰り返され（例：2:1 は約26.57°で、壁が3マスずつずれて続く）、手作りの斜め壁のようにきれいに見えます。30°などの角度は段の長さが不規則になります。22.5°は看板・旗・頭の向きがぴったり合う角度です。斜めの道路沿いに建物を置くとき用で、回した結果はプレビューでそのまま確認できます。次の手直しは自動で行います：
+    <ul>
+      <li>斜めになった壁の角だけでつながった隙間をふさぐ（中が透けない）</li>
+      <li>チェスト・かまどなど中身のあるブロック、ベッド、ドア、柵のゲートは1つずつ移動（増えたり消えたりしない。中身もそのまま）。ドアの前後は通れるように空ける</li>
+      <li>松明・壁の看板・はしご・ボタンなど壁に付く物は、壁がなくなった場合は近くの壁に付け直す</li>
+      <li>階段・ドア・原木などの向きは近い90°方向に、看板・旗・頭は22.5°単位で回す</li>
+      <li>フェンス・板ガラス・塀のつながりと階段の角を計算し直す</li>
+    </ul>
+    角度を付けたまま Turn Y などを押すと、回転前の形に対して90°回してから同じ角度を付け直します</li>
+  <li><b>Y / X / Z タブ</b> <span class="tag new">新機能</span>：−/+・角度・比率のボタンでどの軸の角度を変えるかを選びます。<b>Y</b>＝横向きに回す、<b>X</b>＝東西の軸で傾ける、<b>Z</b>＝南北の軸で傾ける。角度が付いている軸には「•」が付きます。表示は −180°〜180°（例：333.43° は −26.57°）</li>
+  <li><b>Align to 2 points…</b> <span class="tag new">新機能</span>：押してから道路の上を2か所クリックすると、コピーの長い向き（X方向）が1点目→2点目の向きにそろうように自動で回し、2点の真ん中・低い方の点の上に置きます。そのあとドラッグで道路の脇へずらしてください。道路と逆の辺を沿わせたいときは Turn Y（<kbd>E</kbd>）。角度が比率に近いとステータス欄で教えてくれるので、比率ボタンを押せば段々がそろいます。<b>Slope</b> にチェックを入れると2点の高さの差に合わせて坂なりに傾けます。<kbd>Esc</kbd> で取り消し</li>
+  <li>傾けたとき（X・Z）の注意：床や屋根は段々になります。ドア・ベッドなどは近い向きにそろえますが、壁に付く物の付け直しは横回転（Y）だけです</li>
+  <li><b>Nudge</b> を押したまま <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>・<kbd>Space</kbd>・<kbd>Shift</kbd> で1ブロックずつ移動</li>
+  <li><b>Copy Air / Copy Water</b>：空気・水も貼り付けるか。<b>Replace in this copy</b>：貼る前にコピーの中のブロックを置き換え</li>
+  <li>一覧にある物は、最後に貼り付けたときの向きを覚えています（アプリを閉じるまで）</li>
+  <li>ダブルクリックまたは <kbd>Esc</kbd> で持ち上げ直し</li>
+  <li>何も持っていないときに Paste ツールを選ぶと、「Clone Selection」「Paste Last Copy」「Import a File…」のボタンが出ます</li>
+</ul>
+
+<h3>Clone（複製・繰り返し）<span class="tag new">新機能</span></h3>
+<ul>
+  <li>範囲を選んで <kbd>Ctrl</kbd>+<kbd>D</kbd>（または Select パネルの Clone）。選択範囲がその場で持ち上がるので、面をドラッグしてずらします</li>
+  <li><b>Repeat</b>（−/+、1〜64）：同じ間隔で何個並べるか。例えば 10 ブロック横にずらして Repeat 5 にすると、10 ブロックおきに 5 個並びます。追加分も枠で表示されます</li>
+  <li><b>Paste N Copies</b>（<kbd>Enter</kbd>）で確定。全部まとめて <kbd>Ctrl</kbd>+<kbd>Z</kbd> 1回で戻せます</li>
+</ul>
+
+<h3>Import（読み込み・ライブラリ）</h3>
+<ul>
+  <li>Import（<kbd>Ctrl</kbd>+<kbd>I</kbd>）でスケマティックのライブラリが開きます（初期フォルダは <code>ドキュメント\MCEdit\Schematics</code>）</li>
+  <li>サムネイルをクリックすると貼り付け開始。名前が長いときはマウスを乗せると全体が表示されます。Change Folder… でフォルダ変更、Open File… で任意のファイル</li>
+  <li>古い <code>.schematic</code> があると <b>Convert Old Files…</b> が表示され、新しい形式へまとめて変換できます（元のファイルはそのまま）</li>
+</ul>
+
+<h3>Line（線・曲線）<span class="tag new">新機能</span></h3>
+<ul>
+  <li>ワールドをクリックして点を置きます。点を結ぶ線が半透明の黄色で表示されます（まだワールドは変わりません）</li>
+  <li><b>Straight</b>：点から点へ直線 ／ <b>Curve</b>：3点以上を滑らかに通る曲線 ／ <b>Closed</b>：最後の点と最初の点をつなぐ</li>
+  <li><b>Section（断面）</b>：Line なら <b>Thickness</b>（太さ 1〜15）。Ellipse（楕円）/ Box（長方形）にすると断面を線に沿って押し出す「スイープ」になり、船体や飛行機の胴体を作れます（Width 幅・Height 高さ・Hollow 中空・Half 半分・始点と終点の大きさ）。幅・高さ・太さはスライダーと数値入力で、行の上のホイールでも1ずつ変わります <span class="tag new">新機能</span></li>
+  <li><b>Details…（詳細設定）</b> <span class="tag new">新機能</span>：画面中央に、実際に置かれる断面をブロック単位で大きく表示するウィンドウが開きます。幅・高さ・中空・始点と終点の大きさのスライダー、半分、置き方を変えられます。<kbd>Esc</kbd>・<kbd>Enter</kbd>・<b>Done（完了）</b>で閉じます</li>
+  <li><b>Place（置き方）</b> <span class="tag new">新機能</span>：<b>On top（地面の上）</b>＝クリックしたブロックの上に断面を乗せる（船体が地面に埋まらない。既定）／ <b>Centred（中心）</b>＝点が断面の中心 ／ <b>Sunk in（埋める）</b>＝断面を点から下に吊るす ／ <b>In air（空中）</b>＝空中モードをオンにして、カメラの前の空中に点を置く</li>
+  <li>大きなスイープは裏で計算するので画面が固まりません（その間は中心線を表示し「スイープを計算中…」）。Draw Line は計算の完了を待ってから描きます</li>
+  <li><b>Continue（続きを描く）</b> <span class="tag new">新機能</span>：最後の点から新しい線を始めます。前の線と同じ向き・同じ大きさで始まるので、つなぎ目が滑らかになります</li>
+  <li><b>Mirror（Across X / Across Z）</b>：中心線の反対側にも同じ線を引きます（船体の左右など）。中心は選んでいる点の位置。−½ / +½ でブロックの間（偶数幅）にも合わせられます</li>
+  <li>点を動かす：選んだ点の赤・緑・青の <b>X / Y / Z 矢印</b>をドラッグするとその軸の方向だけに移動 <span class="tag new">新機能</span> ／ 点をドラッグ（同じ高さのまま）／ <kbd>Shift</kbd>+ドラッグ（上下）／ パネルの ±X/±Y/±Z。点と点の間の線をドラッグするとそこで曲げられます</li>
+  <li>点の追加・移動・削除・Clear All も <kbd>Ctrl</kbd>+<kbd>Z</kbd>（Undo ボタン）で1手ずつ戻せます <span class="tag new">新機能</span> ／ <kbd>Shift</kbd>+クリック：選んでいる点の次に点を挿入 ／ <kbd>PgUp</kbd> <kbd>PgDn</kbd> またはパネルの ◀ ▶：点を選ぶ ／ <kbd>Backspace</kbd>：点を削除 ／ <kbd>Esc</kbd>：全部消す</li>
+  <li><b>Draw Line</b>（<kbd>Enter</kbd>）でワールドに反映。<kbd>Ctrl</kbd>+<kbd>Z</kbd> で戻せて、点は残るので直して引き直せます。<b>Only into air</b> にすると既存のブロックを上書きしません</li>
+  <li>ブロックはパネルの Block 欄をクリックして選ぶか、<kbd>Alt</kbd>+クリックでワールドから取り込みます</li>
+</ul>
+
+<h3>Player / Spawn（同じツールの2つのタブ）</h3>
+<ul>
+  <li><b>Player</b>：プレイヤーを Minecraft 標準のデフォルトスキン（Steve・Alex など9種類から UUID で決まるもの）で表示し、頭の上下の傾きと視線の向き（目の高さから伸びる線）も表示。一覧から選び、Move → ブロックをクリックでその上へ移動。Align to Camera（カメラの位置と向きに）、Goto（近くへ）、Goto View（プレイヤーの目線へ）</li>
+  <li><b>Spawn</b>：ブロックをクリックすると、ワールドの初期スポーン地点をその上へ移動。Goto Spawn / Spawn to Camera</li>
+</ul>
+
+<h3>Filter（フィルター）<span class="tag new">一新</span></h3>
+<p>上のタブで種類を選び、一覧からフィルターをクリック。説明と設定項目が出るので、値を決めて <b>Run on Selection</b> を押します（範囲を選んでいないと押せません）。どれも <kbd>Ctrl</kbd>+<kbd>Z</kbd> で戻せます。数値の −/+ は <kbd>Shift</kbd> を押すと10ずつ変わります。</p>
+<table>
+  <tr><th>タブ</th><th>フィルター</th></tr>
+  <tr><td>Clean up</td><td>Drain Water（水・昆布・海草を除去）、Drain Lava、Remove Plants、Remove Leaves、Remove Snow、Extinguish Fire</td></tr>
+  <tr><td>Terrain</td><td>Topsoil（地表を指定ブロックで覆う・厚さ指定）、Smooth Terrain（地形をなめらかに・強さ指定）、Fill Lakes（指定した高さまでくぼみを水／溶岩で満たす）、Snow Cover（雪を積もらせる）</td></tr>
+  <tr><td>Plants</td><td>Plant Trees（オーク・シラカバ・トウヒ・ジャングル・サクラ・混合、密度指定）、Grass &amp; Flowers（草・花を散らす）</td></tr>
+  <tr><td>Objects <span class="tag new">新機能</span></td><td>Scatter Objects：自分で作った木・廃墟・岩などのスケマティックを、選択範囲の地面にランダムに配置。<b>Add Files…</b>（複数選択可）や <b>Add a Copy…</b>（コピー一覧から）で登録し、個数・間隔・地面への埋め込み量・ランダムな向き（90°単位）・鏡像・水の上を避ける・空気もコピー、を設定。<b>Preview</b> で置く場所を半透明で確認し、気に入らなければ <b>Shuffle</b> で配置をやり直し、<b>Place</b> で確定（全部まとめて <kbd>Ctrl</kbd>+<kbd>Z</kbd> 1回で戻せます）</td></tr>
+  <tr><td>Mobs</td><td>Change Mob Type（種類を変える）、Make Invincible（無敵）、Stop Despawning（デスポーンしない）、Freeze (No AI)（動かない）、Add Potion Effect（効果・レベル・秒数、無期限も可）、Remove Mobs。モブの一覧は範囲内にいる種類が数付きで先に出ます。any で全モブ</td></tr>
+  <tr><td>Find</td><td>Find Blocks：範囲内の指定ブロックを近い順に一覧。Go There でその場所へ移動</td></tr>
+</table>
+
+<h3>Biome（バイオーム・Filter のタブ）</h3>
+<ul>
+  <li>Filter ツールを選び、パネル上部の <b>Biome</b> タブを押します</li>
+  <li>一覧（検索付き）から選んで <b>Set Biome in Selection</b> で選択範囲のバイオームを変更。ゲームと同じ 4×4×4 ブロック単位なので、範囲の端は少しはみ出すことがあります</li>
+  <li>草や葉の色も表示に反映されます。<kbd>Alt</kbd>+クリックでワールドからバイオームを取り込み</li>
+</ul>
+
+<h3>Chunk（チャンク）</h3>
+<ul>
+  <li><b>Delete Chunks</b>：選択範囲にかかるチャンクを削除。次にプレイヤーが近づくと Minecraft が新しく地形を生成します</li>
+  <li><b>Relight Chunks</b>：明るさの計算をゲームにやり直させます（暗い・明るすぎる部分の修正）</li>
+  <li><b>Select Chunks</b>：選択をチャンク境界まで広げる</li>
+  <li><b>Prune</b>：選択範囲<b>以外</b>のチャンクをすべて削除（配布マップを小さくする用途）。誤操作防止のため <kbd>Alt</kbd> を押している間だけ押せて、さらに確認が出ます</li>
+  <li>Delete と Prune は保存するまで <kbd>Ctrl</kbd>+<kbd>Z</kbd> で戻せます</li>
+</ul>
+
+<h2 id="other">7. その他の機能</h2>
+
+<h3 id="edit">チェスト・看板の編集 <span class="tag new">新機能</span></h3>
+<ul>
+  <li>チェストや看板にカーソルを合わせて <kbd>E</kbd> を押すと編集画面が開きます（Select ツールの Edit NBT… からも開けます）</li>
+  <li><b>看板</b>（吊り看板も）：表・裏の4行に、ゲームと同じようにそのまま文字を入力（日本語可）。<kbd>↑</kbd><kbd>↓</kbd> <kbd>Tab</kbd> で行移動、<kbd>Ctrl</kbd>+<kbd>V</kbd> で貼り付け。文字の色（16色）、光る文字、ロウ引き（Waxed）も設定。行が長すぎてゲームで切れそうなときは「!」が出ます</li>
+  <li><b>チェスト・樽・シュルカーボックス・かまど・ホッパー・ディスペンサーなど</b>：ゲームと同じマス目で中身を表示。マスを選んで右側で編集
+    <ul>
+      <li>アイテム：クリックして検索（英語・日本語・ひらがなで OK。例「だいや」「つるはし」）</li>
+      <li>個数（スタック上限まで）、名前、エンチャント（+ Add enchantment…、レベルは −/+、通常の上限を超えると赤）</li>
+      <li>アイテムはドラッグで別のマスへ。<kbd>Delete</kbd> でマスを空に</li>
+    </ul>
+  </li>
+  <li><b>Apply</b> で反映（<kbd>Ctrl</kbd>+<kbd>Z</kbd> で戻せる）。それ以外の細かいデータは <b>Advanced (NBT)…</b> から上級者向けのツリー編集で</li>
+</ul>
+
+<h3>Waypoints…（画面上部）<span class="tag new">新機能</span></h3>
+<p>今のカメラ位置に名前を付けて登録（Add Current View）し、一覧から Go To で戻れます。X Y Z を入れて直接移動も可能。ワールドごとに設定フォルダへ保存し、ワールドのファイルには書き込みません。</p>
+
+<h3>Options・Help</h3>
+<p>メニュー画面の <b>Options</b> で、マウス感度・上下反転・移動速度・視野角（FOV）・画面左下のヒント表示、<b>フレームレート上限</b>（30 / 60 / 120 / 144 / 上限なし）・<b>垂直同期</b>・<b>操作していない間は控えめに描画</b>（何もしないと 15fps に下げて発熱を抑える）を変更できます（次回起動時も有効）。<br>同じ画面の下で、フォルダも設定できます：<b>Schematics folder</b>（Import / Export / スケマティック一覧が最初に開くフォルダ。既定は <code>Documents\MCEdit\Schematics</code>）と <b>Screenshots folder</b>（<kbd>F2</kbd> の保存先）。<b>Change…</b> で選び、<b>Default</b> で既定に戻ります。メニュー画面右上の <b>FOLDERS</b> の <b>Screenshots…</b> / <b>Schematics…</b> で、それぞれのフォルダをエクスプローラーで開けます。<b>Help</b>（<kbd>F1</kbd>）で操作の一覧を表示します。</p>
+
+<h3>World Info…（画面上部）</h3>
+<p>ワールド名、ゲームモード、難易度、ハードコア、チート許可、時刻（日の出・正午・日没・真夜中のボタン付き）、天気、ゲームルールを変更できます。<kbd>Ctrl</kbd>+<kbd>S</kbd> で保存。</p>
+
+<h3>スポイト（Pick Block）</h3>
+<p>どのツールでも <kbd>Alt</kbd>+クリック（またはマウスの中ボタン）で、カーソル下のブロックを取り込みます。Fill では Fill のブロックに（<kbd>Shift</kbd> も押すと Replace with に）、Brush ではパターンに、Line では線のブロックに、Biome ではバイオームに入ります。</p>
+
+<h3>ブロック情報</h3>
+<p>左上にカーソル下のブロックの座標・名前・状態・バイオームを表示します。チェストなどデータのあるブロックでは「E to edit」と出ます。Show… メニューの Block Info で表示・非表示を切り替えられます。</p>
+
+<h3>異常終了からの復旧</h3>
+<p>未保存の編集があると、約1分ごとに変更部分を自動で控えます（ワールド自体には書き込みません）。アプリが落ちたあとに同じワールドを開くと「Restore unsaved edits?」と聞かれ、Restore で編集を取り戻せます（そのあと <kbd>Ctrl</kbd>+<kbd>S</kbd> で保存）。</p>
+
+<h2 id="keys">8. キー操作一覧</h2>
+<table>
+  <tr><th>キー</th><th>動作</th></tr>
+  <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Space</kbd> / <kbd>Shift</kbd></td><td>移動 / 上昇 / 下降（<kbd>C</kbd> でゆっくり）</td></tr>
+  <tr><td>右クリックを押したまま</td><td>視点を回す</td></tr>
+  <tr><td>ホイール</td><td>道具の距離・ブラシの大きさ・重なった面の切替（俯瞰中は拡大縮小）</td></tr>
+  <tr><td><kbd>Tab</kbd></td><td>俯瞰表示（Map View）の切替</td></tr>
+  <tr><td><kbd>1</kbd>〜<kbd>8</kbd></td><td>ツール切替（Select, Brush, Fill, Line, Paste, Filter, Player, Chunk の順）</td></tr>
+  <tr><td><kbd>F1</kbd></td><td>ヘルプ（操作一覧）</td></tr>
+  <tr><td><kbd>F2</kbd></td><td>スクリーンショット（<code>screenshots</code> フォルダに保存。不具合の報告用）</td></tr>
+  <tr><td><kbd>F3</kbd></td><td>UI を隠して 3D 表示だけにする（もう一度 <kbd>F3</kbd> か <kbd>Esc</kbd> で戻る。隠している間はクリックで操作しません）</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>選択範囲を複製（Clone）</td></tr>
+  <tr><td><kbd>Delete</kbd></td><td>選択範囲のブロックを削除</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd> / <kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>ワールドを開く / 保存 / 閉じてメニューへ</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>元に戻す / やり直し</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></td><td>コピー / カット / 貼り付け</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>I</kbd> / <kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>読み込み（ライブラリ） / 選択範囲の書き出し</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>描画距離の切替</td></tr>
+  <tr><td><kbd>E</kbd></td><td>カーソル下のチェスト・看板などを編集（貼り付け中は回転）</td></tr>
+  <tr><td><kbd>Alt</kbd>+クリック / 中ボタン</td><td>スポイト（ブロックを取り込む）</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>操作の取り消し・ダイアログを閉じる（何もなければメニューへ）</td></tr>
+  <tr><td>Fill：<kbd>R</kbd> / <kbd>X</kbd> / <kbd>Enter</kbd></td><td>置換モード切替 / ブロック入れ替え / 実行</td></tr>
+  <tr><td>Paste：<kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>F</kbd> <kbd>G</kbd> / <kbd>Enter</kbd></td><td>Turn Y・Roll X・Roll Z・上下反転・鏡像 / 貼り付け確定</td></tr>
+  <tr><td>Paste：<kbd>[</kbd> <kbd>]</kbd></td><td>Any angle で選んでいる軸（Y/X/Z）を1°ずつ回す（<kbd>Shift</kbd> で15°）</td></tr>
+  <tr><td>Line：<kbd>Enter</kbd> / <kbd>Backspace</kbd> / <kbd>Esc</kbd></td><td>線を引く / 点を削除 / 全消去</td></tr>
+</table>
+
+<h2 id="formats">9. 読み書きできるファイル</h2>
+<table>
+  <tr><th>形式</th><th>内容</th></tr>
+  <tr><td><code>.schem</code></td><td>WorldEdit / FAWE（読み込み v1〜v3、書き出し v2）</td></tr>
+  <tr><td><code>.litematic</code></td><td>Litematica</td></tr>
+  <tr><td><code>.nbt</code></td><td>Minecraft の構造物ファイル（ストラクチャーブロック・/place）</td></tr>
+  <tr><td><code>.schematic</code></td><td>MCEdit / 旧 WorldEdit（1.12 以前の形式）。読み込み時に 1.21 のブロックへ変換。中身（チェストの中身・看板の文字など）も変換</td></tr>
+</table>
+
+<h2 id="limits">10. 未実装・制限</h2>
+<ul>
+  <li>本家 MCEdit の Python で書かれた外部フィルター（.py）は読み込めません。よく使われるものを Filter ツールに組み込んでいます</li>
+  <li>チェストや看板などは形と色のみの表示で、看板の文字・旗の模様・頭のスキンは画面上には出ません（データとしては保持します）</li>
+  <li>エンティティのモデルは静止ポーズです（歩く・攻撃などの動きはしません）。村人の職業の服、馬・猫などモデル未対応のモブの姿は出ません（大きさの箱と名前・アイコンで表示）</li>
+  <li>プレイヤーのスキンは Minecraft 標準の9種類のデフォルトスキン（UUID から決まるもの）で、各プレイヤーが設定した自分のスキンではありません</li>
+  <li>チェスト編集のスタック上限はアイテム名からの推定です。一部のアイテムで実際と違う場合があります</li>
+  <li>看板編集画面の文字色は面全体の色で表示します（行ごとに色が付いた看板は見た目が違いますが、データは残ります）</li>
+  <li>ゲームを起動中のワールドは開けません。必ず Minecraft を閉じてから開き、Daiku Editor で閉じてから Minecraft で開いてください</li>
+  <li>非常に大きな編集（控えが 1.5GB を超えるもの）では、異常終了時の自動の控えは作られません</li>
+</ul>
+
+<h2 id="test">11. テストで見てほしい点・報告方法</h2>
+<h3>特に確認してほしいこと</h3>
+<ol>
+  <li><b>保存したワールドを Minecraft で開いて正しく遊べるか</b>（一番大事です）
+    <ul>
+      <li>チェストの中身（エンチャント付きの道具、名前を付けたアイテム）と、看板の文字（日本語を含む）がゲームでも同じか</li>
+      <li>Line で引いた線、Fill / Replace、貼り付けた建物が正しいか</li>
+      <li>Delete Chunks したところが新しく生成されるか、地形の欠けやエラーがないか</li>
+      <li>World Info で変えた設定（ゲームモード、ゲームルールなど）が反映されているか</li>
+    </ul>
+  </li>
+  <li><b>文字入力</b>：看板やアイテム検索で日本語が打てるか、変換中におかしな動きがないか</li>
+  <li><b>操作感</b>：分かりにくいボタン、思った通りに動かない操作、表示のちらつき・重さ</li>
+  <li><b>大きなワールド・大きな範囲</b>での待ち時間や、メモリ使用量（タスクマネージャー）</li>
+  <li><b>復旧</b>：編集して1分待ち、タスクマネージャーで Daiku Editor を強制終了 → もう一度同じワールドを開いて「Restore unsaved edits?」が出て戻るか</li>
+</ol>
+
+<h3>不具合を見つけたら</h3>
+<p>次のものを添えて報告してください。詳しくは同じフォルダの <b>不具合の報告方法.txt</b> にまとめています。</p>
+<ul>
+  <li>何をしたか（手順）と、どうなったか・本来どうなってほしかったか</li>
+  <li>画面の写真：<kbd>F2</kbd> で撮影し、<code>DaikuEditor\screenshots</code> に保存されます（エラーの確認画面が出ている間も撮れます）。<kbd>F3</kbd> でボタン類を隠して 3D 表示だけにできます（もう一度 <kbd>F3</kbd> か <kbd>Esc</kbd> で戻る）。Windows の小さなエラー画面は、その画面で <kbd>Ctrl</kbd>+<kbd>C</kbd> を押すと文章をコピーできます</li>
+  <li>アプリが止まった場合：<code>DaikuEditor</code> フォルダ（書き込めない場合は <code>%TEMP%</code>）にできる <code>daiku-editor-error.log</code>、突然消えた場合は <code>daiku-editor-crash.log</code>（次の起動後は <code>daiku-editor-crash-日時.log</code>）</li>
+  <li>エラーのメッセージ画面が出た場合：<code>daiku-editor-messages.log</code>（出た内容の記録）</li>
+  <li>Minecraft で開いたときの異常：<code>%APPDATA%\.minecraft\logs\latest.log</code></li>
+</ul>
+
+<h2 id="trouble">12. 困ったとき</h2>
+<table>
+  <tr><th>症状</th><th>対処</th></tr>
+  <tr><td>起動しない・すぐ閉じる</td><td>zip を展開したか確認。<code>daiku-editor-error.log</code> を報告してください</td></tr>
+  <tr><td>「Windows によって PC が保護されました」</td><td>「詳細情報」→「実行」</td></tr>
+  <tr><td>ブロックが単色の箱になる</td><td>Minecraft 1.21.11 が入っていない（または一度も起動していない）可能性があります。ランチャーで 1.21.11 を一度起動してください</td></tr>
+  <tr><td>ワールドが開けない（already open）</td><td>Minecraft を閉じてください。別の Daiku Editor で開いていないかも確認</td></tr>
+  <tr><td>間違えて保存した</td><td>ワールド内の <code>_old1</code>〜<code>_old3</code> が1〜3回前の保存の状態です。分からなければ、最初に作ったコピーからやり直してください</td></tr>
+  <tr><td>視点が動かない</td><td>右クリックを押している間だけ視点が回ります</td></tr>
+</table>
+
+<p class="muted" style="margin-top:40px">Daiku Editor は非公式ツールです。NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Minecraft は Mojang Synergies AB の商標です。Daiku Editor は MCEdit / MCEdit-Unified を手本に新しく書いたソフトで、MCEdit-Unified 1.5.6.0 の動作、見た目、ソースコードを参考にしました。MCEdit の派生版（フォーク）ではなく、その開発者とは関係ありません。MCEdit の開発者の皆さんに感謝します。編集の前に、必ずワールドのバックアップを取ってください。本ソフトウェアは無償で、現状のまま提供されます。動作、および特定の目的に合うことについて、保証はありません。本ソフトウェアを使ったこと、または使えなかったことで生じた損害（ワールドやデータの破損・消失を含みます）について、作者は、故意または重大な過失がある場合を除き、責任を負いません。正式な条件は LICENSE（MIT License）のとおりです。</p>
+
+</div>
+</body>
+</html>
